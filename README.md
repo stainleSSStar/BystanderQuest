@@ -23,7 +23,7 @@ Jesli pobierasz cale repozytorium przez **Code -> Download ZIP**, skopiuj do gry
 | `/klasa skille` | Umiejetnosci powiazane z zadaniami |
 | `/klasa trener` | Dostepne rangi i wymagania trenerow klasowych oraz trenerow portali |
 | `/klasa start` | Umiejetnosci startowe |
-| `/klasa inne` | Pozostale warianty, zadania powtarzalne, serie archiwalne i ksiegi |
+| `/klasa inne` | Pozostale warianty, zadania powtarzalne, serie archiwalne, ksiegi i wierzchowce klasowe |
 | `/klasa bron` | Znane i brakujace typy broni oraz mistrzow broni twojej frakcji |
 | `/klasa raport` | Podsumowanie na wlasnym czacie |
 | `/klasa odswiez` | Ponowny odczyt ksiegi, dziennika i historii zadan |
@@ -40,11 +40,24 @@ Wpisz **/klasa bron** i wybierz **Tylko braki**. Po najechaniu na bron zobaczysz
 
 Zakladka obejmuje oferte 11 mistrzow broni. Wands, Unarmed, tarcze i Dual Wield sa poza ich oferta. Sama bieglosc Unarmed nie potwierdza znajomosci Fist Weapons. Licznik broni jest niezalezny od licznika umiejetnosci klasy.
 
+## Riding i wierzchowce
+
+W `/klasa trener` paladyn i warlock widza **Apprentice Riding** (#33388) od poziomu 20, a druid **Expert Riding** (#34090) od poziomu 60. Wyzszy stopien Riding potwierdza nizszy. Jesli dodatek nie wykryl posiadanego Riding, rozwin liste umiejetnosci (K) i wpisz `/klasa odswiez`.
+
+W `/klasa inne` sa opcjonalne wierzchowce od sprzedawcow: **Argent Charger** dla paladyna i **Winged Steed of the Ebon Blade** dla rycerza smierci. Nie wplywaja na licznik brakow.
+
 ## Pancerz i zdolnosci pasywne
 
 Od wersji 1.2.26 wszystkie pliki dodatku uzywaja ASCII, aby komunikaty byly czytelne na klientach z ograniczonym zestawem znakow. Wyszukiwarka nadal przyjmuje polskie znaki.
 
 Wpisz `/klasa trener` i wybierz "Cala lista". Na wojowniku lub paladynie wyszukaj **Plate Armor** (#750), a na lowcy lub szamanie **Mail Armor** (#8737). Dodatek sprawdza rowniez nazwy pasywnych umiejetnosci w ksiedze postaci. Dla tych dwoch typow pancerza dodatkowe potwierdzenie moze pochodzic z listy wyuczonych umiejetnosci lub z zalozonego pancerza. Najedz na wpis, aby sprawdzic szczegoly.
+
+## Zmiany w 1.2.28
+
+- Dodano Apprentice Riding dla paladyna i warlocka oraz Expert Riding dla druida.
+- Paladyn nie widzi juz jako zaleglych zadan #1642 i #1646, gdy nastepny etap (#1643 lub #1647) jest w dzienniku albo oddany.
+- Dodano dwa opcjonalne wierzchowce klasowe w zakladce "Pozostale".
+- Poprawiono zleceniodawce, frakcje, wymaganie i typ zadania szamana #7669.
 
 ## Kod i testy
 
@@ -65,7 +78,7 @@ Uruchom [testy](tests/test.lua) w glownym katalogu repozytorium, uzywajac interp
 lua5.1 tests/test.lua
 ```
 
-Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.2.27 przeszla testy w Lua 5.1.5. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
+Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.2.28 przeszla testy w Lua 5.1.5. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
 
 ## Licencja i zrodla
 

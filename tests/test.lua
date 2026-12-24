@@ -294,7 +294,7 @@ do
     if v.missing then
      hist[v.id]=nil
      local test=result(c,r,80,hist,{all=true})
-     if v.id==4962 or v.id==4963 or v.id==7645 or v.id==7638 or v.id==7670 or v.id==8419 or v.id==8420 then
+     if v.id==4962 or v.id==4963 or v.id==7645 or v.id==7638 or v.id==7670 or v.id==8419 or v.id==8420 or v.id==1642 or v.id==1646 then
       assert(#test.pages[1]==0 and has(test,2,v.id).status=="Etap minal",c.." "..r.." late "..v.id)
      else
       assert(#test.pages[1]==1 and test.pages[1][1].id==v.id,c.." "..r.." quest "..v.id)
@@ -325,6 +325,9 @@ do
      if not evaluated[key] and (course[3]==0 or course[3]%(2*bit)>=bit) then
       for i=j,#chain do k[-chain[i][1]]=true end
       if id==21084 then k[-20154]=true end
+      -- A higher riding tier implies the lower one.
+      if id==33388 then k[-33391],k[-34090],k[-34091]=true,true,true end
+      if id==34090 then k[-34091]=true end
       local test=result(c,r,step[2],hist,k)
       local found
       local top=j
@@ -342,7 +345,7 @@ do
    end
   end
  end
- assert(trained==2022,trained)
+ assert(trained==2025,trained)
  print("OK: single omissions: "..checkedQ.." character quests, "..checked.." starting/quest abilities and "..trained.." class trainer entries")
 end
 
@@ -1802,7 +1805,9 @@ do
       local trainer=rank==0 and l>=60 and ride>=150 or rank==1 and l>=71 and ride>=300
       local quest=l>=70 and ride>=300 and rank<2
       local n=(quest or trainer) and 1 or 0
-      assert(a.abilities==n and a.atTrainer==(trainer and 1 or 0) and a.skills==(quest and 1 or 0),
+      -- Journeyman without Expert Riding also owes the trainer visit for it.
+      local expert=(l>=60 and ride==150) and 1 or 0
+      assert(a.abilities==n+expert and a.atTrainer==(trainer and 1 or 0)+expert and a.skills==(quest and 1 or 0),
         r.." "..l.." "..ride.." "..rank.." "..a.abilities)
       if quest then
        local z=has(a,1,40120)
@@ -3145,4 +3150,61 @@ do
  assert(C.total==0 and C.window.empty:GetText():find("Znasz wszystkie"))
  assert(C.window.tabs[7].txt:GetText():find("14/14"))
  print("Weapon checks: profiles, individual omissions, links and names",count,checks)
+end
+
+do
+ local o
+ -- Apprentice and Expert Riding are sold by class trainers.
+ for _,v in ipairs({{"PALADIN","Human"},{"PALADIN","BloodElf"},{"WARLOCK","Orc"}}) do
+  o=result(v[1],v[2],20,{},{}) assert(has(o,1,33388).missing and has(o,4,33388).detail:find("(K)",1,true))
+  no(result(v[1],v[2],19,{},{}),1,33388)
+  for _,id in ipairs({33388,33391,34090,34091}) do
+   no(result(v[1],v[2],80,{},{[id]=true}),1,33388)
+  end
+ end
+ o=result("DRUID","Tauren",60,{},{[33391]=true}) assert(has(o,1,34090).missing)
+ o=result("DRUID","Tauren",60,{},{})
+ no(o,1,34090) assert(has(o,4,34090).status=="Riding")
+ no(result("DRUID","Tauren",60,{},{[34091]=true}),1,34090)
+ -- The skill list alone also proves the tier.
+ local count,info=GetNumSkillLines,GetSkillLineInfo
+ function GetNumSkillLines() return 1 end
+ function GetSkillLineInfo() return "Riding",nil,nil,150,0,0,150 end
+ o=result("PALADIN","Dwarf",40,{},{}) no(o,1,33388) assert(has(o,4,33388).status=="Znana")
+ GetNumSkillLines,GetSkillLineInfo=count,info
+
+ -- A tome step skipped through another introduction is no longer missing.
+ -- Earlier blocks leave their own quest log mocks behind.
+ local entries,title=GetNumQuestLogEntries,GetQuestLogTitle
+ function GetNumQuestLogEntries() return #log end
+ function GetQuestLogTitle(i) return "Test",12,nil,0,false,false,log[i][2],nil,log[i][1] end
+ for _,v in ipairs({{"Human",1642,1643,2998},{"Dwarf",1646,1647,2997}}) do
+  local race_,step,nxt,intro=unpack(v)
+  assert(has(result("PALADIN",race_,20,{},{}),1,step).missing)
+  o=result("PALADIN",race_,20,{[intro]=true,[nxt]=true},{})
+  no(o,1,step) assert(o.questRows[step].status=="Etap minal")
+  o=result("PALADIN",race_,20,{[intro]=true},{},{{nxt,0,nxt}})
+  no(o,1,step) assert(o.questRows[step].status=="Etap minal")
+  o=result("PALADIN",race_,20,nil,{},{{nxt,0,nxt}}) no(o,1,step)
+  o=result("PALADIN",race_,20,{[step]=true,[nxt]=true},{})
+  assert(o.questRows[step].status=="Oddane")
+ end
+
+ GetNumQuestLogEntries,GetQuestLogTitle=entries,title
+
+ -- Vendor mounts are optional extras.
+ for _,v in ipairs({{"PALADIN","Human",66906,47179},{"DEATHKNIGHT","Orc",54729,40775}}) do
+  o=result(v[1],v[2],80,{},{})
+  local mount=has(o,5,v[3])
+  assert(mount.kind=="Wierzchowiec" and mount.ids==tostring(v[4]) and not mount.missing)
+  assert(mount.status=="Nieznana / opcja") no(o,1,v[3])
+  assert(has(result(v[1],v[2],80,{},{[v[3]]=true}),5,v[3]).status=="Znana")
+ end
+
+ o=result("SHAMAN","Orc",60,{},{})
+ assert(o.questRows[7669].giver:find("Sagorne",1,true) and o.questRows[7669].status=="Powtarzalne")
+ no(o,1,7669) has(o,5,7669)
+ local toc=io.open("ClassQuestsPL/ClassQuestsPL.toc"):read("*a"):match("## Version: (%S+)")
+ assert(io.open("ClassQuestsPL/Instrukcja.txt"):read("*l"):find(toc,1,true))
+ print("OK: riding tiers, skipped tome steps, vendor mounts, shaman repeatable giver")
 end

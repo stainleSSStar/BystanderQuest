@@ -1,4 +1,4 @@
-KSIEGA KLASOWA   /   ClassQuestsPL 1.2.27
+KSIEGA KLASOWA   /   ClassQuestsPL 1.2.28
 World of Warcraft / Wrath of the Lich King 3.3.5a / build 12340
 
 INSTALACJA
@@ -59,7 +59,8 @@ WIDOKI I KOMENDY
 /klasa zadania     Wybrana sciezka, w tym oddane i przyszle zadania.
 /klasa skille      Tylko umiejetnosci powiazane z zadaniami.
 /klasa trener      Umiejetnosci i rangi z oferty trenerow klasowych i portali.
-/klasa inne        Warianty, serie wspolne, powtarzalne, archiwalne i ksiegi.
+/klasa inne        Warianty, serie wspolne, powtarzalne, archiwalne, ksiegi
+                   i opcjonalne wierzchowce klasowe.
 /klasa start       Podstawowe zdolnosci klasy przy tworzeniu postaci.
 /klasa bron        Typy broni, bieglosc i mistrzowie broni twojej frakcji.
 /klasa raport      Podsumowanie na wlasnym czacie.
@@ -94,6 +95,18 @@ takze w /klasa raport. Nie zmienia liczby zaleglych zadan i skilli klasy.
   (#2567) sa sprawdzane oddzielnie. Dual Wield to zdolnosc klasy.
 - Lista obejmuje typy broni z oferty mistrzow w 3.3.5a. Nie obejmuje Wands,
   Unarmed ani tarcz. Na prywatnym serwerze ceny i oferty moga sie roznic.
+
+RIDING I WIERZCHOWCE
+
+- W /klasa trener paladyn i warlock widza Apprentice Riding (#33388) od
+  poziomu 20, a druid Expert Riding (#34090) od poziomu 60. Wyzszy stopien
+  potwierdza nizszy. Expert Riding wymaga wczesniej Journeyman Riding.
+  Journeyman i Artisan Riding od zwyklych trenerow nie maja osobnych wpisow.
+- Jesli masz Riding, a dodatek pokazuje brak, rozwin liste umiejetnosci (K)
+  i wpisz /klasa odswiez.
+- W /klasa inne wyszukaj "wierzchowiec". Paladyn zobaczy Argent Charger,
+  a rycerz smierci Winged Steed of the Ebon Blade. Sa opcjonalne i nie
+  zwiekszaja licznika brakow.
 
 JAK INTERPRETOWAC WYNIK
 
@@ -131,6 +144,8 @@ JAK INTERPRETOWAC WYNIK
 - "Etap minal" dotyczy zadania pomocniczego dostepnego w trakcie innego
   questa lub wyboru, po ktorym postac przeszla juz do nastepnego etapu.
   Dodatek pomija taki wpis w "Brakach".
+  U paladyna dotyczy to tez #1642 i #1646, gdy nastepny etap (#1643 lub
+  #1647) jest juz w dzienniku albo oddany.
   U wojownika najedz na Cyclonian (#1712), aby znalezc wskazowke do
   Essence of the Exile (#1714). Zadania powtarzalne sa w "Pozostalych".
   U paladyna sprawdz tam tez ksiege (#1641 albo #1645) i odzyskiwanie
@@ -205,7 +220,7 @@ Wszystkie 10 klas WotLK. Dodatek wykrywa klase, rase, frakcje i poziom.
 Baza zawiera 1015 roznych ID zadan. Zadania wspolne wystepuja w kilku klasach,
 co daje 1452 wpisy lacznie. Sa wsrod nich warianty, pozycje archiwalne
 i zadania dodatkowe. Baza obejmuje tez 36 umiejetnosci
-powiazanych z zadaniami, 39 wpisow startowych i 2022 pozycje u trenerow
+powiazanych z zadaniami, 39 wpisow startowych i 2025 pozycji u trenerow
 z uwzglednieniem rang oraz klas. "Braki" pomijaja nieaktywne wprowadzenia,
 archiwalne wpisy, niewybrane warianty, zadania powtarzalne i dodatkowe.
 Nazwy czesci zaklec zaleza od rangi lub frakcji. Lista trenera nie obejmuje
@@ -447,6 +462,10 @@ przyjmuje nazwy z polskimi znakami. Poprawiono wykrywanie pasywnych
 umiejetnosci, w tym Plate Mail (#750) oraz Mail (#8737).
 W 1.2.27 dodano zakladke "Bron" z 14 typami broni, 11 mistrzami i osobnym
 licznikiem. Wyswietlane typy zaleza od klasy, a mistrzowie od frakcji.
+W 1.2.28 dodano Apprentice Riding dla paladyna i warlocka oraz Expert
+Riding dla druida. Usunieto falszywe braki #1642 i #1646 u paladyna.
+Dodano dwa opcjonalne wierzchowce klasowe. Poprawiono zleceniodawce,
+frakcje, wymaganie i typ zadania szamana #7669.
 Dodatek nie byl testowany w uruchomionym kliencie 3.3.5a.
 
 Bron, koszty, trenerzy i lokalizacje

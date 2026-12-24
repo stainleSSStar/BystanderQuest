@@ -108,6 +108,18 @@ local function armorEvidence(aliases)
     end
 end
 
+-- Riding is one skill: a higher tier replaces the lower spells.
+local ridingRanks={[33388]=75,[33391]=150,[34090]=225,[34091]=300}
+local function ridingSkill()
+    if GetNumSkillLines and GetSkillLineInfo then
+        for i=1,(GetNumSkillLines() or 0) do
+            local name,header,_,rank=GetSkillLineInfo(i)
+            if (not header or header==0) and key(name)=="riding" then return tonumber(rank) or 0 end
+        end
+    end
+    return 0
+end
+
 -- Mounts can be in the companion tab, passives in the General tab.
 local function knownSpells()
     local book,names,evidence,checked={},{},{},{}
@@ -172,6 +184,14 @@ local function knownSpells()
         if book[id] then return true end
         local value=check and check(id)
         if value and value~=0 then return true end
+        local tier=ridingRanks[id]
+        if tier then
+            for spell,rank in pairs(ridingRanks) do
+                local higher=rank>tier and (book[spell] or check and check(spell))
+                if higher and higher~=0 then return true end
+            end
+            if ridingSkill()>=tier then evidence[id]="lista umiejetnosci" return true end
+        end
         if passiveNames[id] and not checked[id] then
             checked[id]=true
             -- GetSpellInfo alone merely identifies the spell, not ownership.
@@ -361,6 +381,12 @@ function C.audit(history,logged,pending)
     -- Negative prerequisites describe a limited window while another quest
     -- is in the log. Completing that quest closes the window.
     local function limited(v)
+        -- Other introductions unlock the follow-up on their own. After that,
+        -- AzerothCore no longer offers the skipped tome step.
+        if v[1]==1642 or v[1]==1646 then
+            if pending[v[11]] then return "Czekam na dane" end
+            if log[v[11]] or seen(history,v[11]) then return "Etap minal" end
+        end
         if otherStart[v[1]] and v[11]>0 then
             if pending[v[11]] then return "Czekam na dane" end
             if log[v[11]] or seen(history,v[11]) then return "Etap minal" end
@@ -532,7 +558,7 @@ function C.audit(history,logged,pending)
                 if status=="Brak wpisu" then status="Do wyboru" end
                 sub="Wybierz jedno zadanie / #"..id.." lub #"..alt[1]
                 keep(details,"Wystarczy jedno z dwoch zadan. Druga mozliwosc / "..label(alt).."\n"..firstLine(givers(alt)))
-            elseif window and otherStart[id] and not active and not done and selected then
+            elseif window and (otherStart[id] or not v[6][1]) and not active and not done and selected then
                 sub="Nastepny etap / "..label(idx[v[11]])
             elseif window and not active and not done and selected then
                 sub="Dostepne tylko podczas zadania #"..math.abs(v[6][1])
@@ -776,7 +802,7 @@ function C.audit(history,logged,pending)
     -- Optional tomes belong in Extras. An alternate source for a quest spell
     -- is already attached to the original row above.
     for _,b in ipairs(db.books) do
-        local id,item,lv,book,base,variant=unpack(b)
+        local id,item,lv,book,base,variant,vendor=unpack(b)
         if id==9513 then
             local quest=idx[u.faction=="Alliance" and 2359 or 2478]
             local title,icon=spellName(id,base)
@@ -795,10 +821,16 @@ function C.audit(history,logged,pending)
             local detail="Opcjonalna zdolnosc z przedmiotu. Poza licznikiem brakow.\n"..book.."  #"..item
             if id==61024 then detail=detail.."\nWymaga Arcane Intellect." end
             if id==61316 then detail=detail.."\nWymaga Arcane Brilliance." end
-            keep(extras,{kind="Z ksiegi",id=id,level=lv,title=title,icon=icon,sub=book.."  #"..item,
+            local kind,sub,tag="Z ksiegi",book.."  #"..item,"ksiega "
+            if vendor then
+                kind,sub,tag="Wierzchowiec",vendor,"wierzchowiec "..vendor.." "
+                detail="Opcjonalny wierzchowiec klasowy od sprzedawcy. Poza licznikiem brakow.\n"
+                    ..book.."  #"..item.."\n"..vendor
+            end
+            keep(extras,{kind=kind,id=id,level=lv,title=title,icon=icon,sub=sub,
                 detail=detail,
                 status=status,color=color,depth=0,prio=6,missing=false,
-                ids=tostring(item),search="ksiega "..title.." "..base.." "..book.." "..id.." "..item})
+                ids=tostring(item),search=tag..title.." "..base.." "..book.." "..id.." "..item})
         end
     end
     local missingStart={}
@@ -927,6 +959,9 @@ function C.audit(history,logged,pending)
                 end
                 if gate~=0 then keep(detail,"Wymaga talentu: "..(spellInfo(gate) or base)) end
                 if ride~=0 or prereq~=0 then keep(detail,"Wymagany Riding: "..(ride~=0 and ride or 150)) end
+                if ridingRanks[id] and not ok then
+                    keep(detail,"Jesli masz juz Riding, rozwin liste umiejetnosci (K) i wpisz /klasa odswiez.")
+                end
                 if choice~=best and best then keep(detail,"Kolejna forma wymaga Riding "..best[4]..".") end
                 for _,line in ipairs(dependencies) do keep(detail,line) end
                 if blocked and not future and haveSpells then status,color="Riding","dim" end

@@ -3,7 +3,7 @@
 --         spells, route, next, required skill points, optional Shadowmourne step.
 -- Trainer: base, name, races, talent, portal, steps {id, level, rank, riding, riding spell, other spell}.
 -- Initial: id, name, equivalent or higher ranks, starting level, optional passive flag.
--- Books: spell, item, level, item name, spell name, variant.
+-- Books: spell, item, level, item name, spell name, variant, optional mount vendor.
 -- Context: preceding non-class quests, fields 1-8 of a quest.
 -- Reward:  id, name, same or higher ranks, trainer level, required rank.
 ClassQuestsPL = { data = {} }
@@ -665,6 +665,7 @@ data.PALADIN = {
   {34767,"Summon Charger",{34767},40,1},
  },
  books={
+  {66906,47179,40,"Argent Charger","Argent Charger","","Dame Evniki Kapsalis  /  Argent Tournament  /  Champion's Seals  /  Riding 150"},
  },
  initial={
   {635,"Holy Light",{635,639,647,1026,1042,3472,10328,10329,25292,27135,27136,48781,48782},1},
@@ -672,6 +673,7 @@ data.PALADIN = {
   {107,"Block",{107},1,true},
  },
  courses={
+  {33388,"Apprentice Riding",0,0,0,{{33388,20,1,0,0,0}}},
   {465,"Devotion Aura",0,0,0,{{465,1,1,0,0,0},{10290,10,2,0,0,0},{643,20,3,0,0,0},{10291,30,4,0,0,0},{1032,40,5,0,0,0},{10292,50,6,0,0,0},{10293,60,7,0,0,0},{27149,70,8,0,0,0},{48941,74,9,0,0,0},{48942,79,10,0,0,0}}},
   {19740,"Blessing of Might",0,0,0,{{19740,4,1,0,0,0},{19834,12,2,0,0,0},{19835,22,3,0,0,0},{19836,32,4,0,0,0},{19837,42,5,0,0,0},{19838,52,6,0,0,0},{25291,60,7,0,0,0},{27140,70,8,0,0,0},{48931,73,9,0,0,0},{48932,79,10,0,0,0}}},
   {20271,"Judgement of Light",0,0,0,{{20271,4,1,0,0,0}}},
@@ -1454,6 +1456,7 @@ data.DEATHKNIGHT = {
   {53428,"Runeforging",{53428},0,1},
  },
  books={
+  {54729,40775,60,"Winged Steed of the Ebon Blade","Winged Steed of the Ebon Blade","","Dread Commander Thalanor  /  Acherus  /  1000 g  /  Riding 225"},
  },
  initial={
   {45902,"Blood Strike",{45902,49926,49927,49928,49929,49930},55},
@@ -1554,7 +1557,7 @@ data.SHAMAN = {
   {7505,54,0,"Frost Shock and You","main",{},0,{{"Przedmiot: Frost Shock and You","",0}},{},{},0,0},
   {7667,58,690,"Material Assistance","main",{},0,{{"Sagorne Creststrider","Orgrimmar 39, 36",690}},{},{},8258,0},
   {7668,58,690,"The Darkreaver Menace","old",{},0,{},{},{},0,0},
-  {7669,58,1101,"Again Into the Great Ossuary","old",{},0,{{"Lord Grayson Shadowbreaker","Stormwind City 48, 50",1101}},{},{},0,0},
+  {7669,58,690,"Again Into the Great Ossuary","rep",{8258},0,{{"Sagorne Creststrider","Orgrimmar 39, 36",690}},{},{},0,0},
   {8056,58,0,"Paragons of Power: The Augur's Bracers","extra",{},0,{{"Maywiki of Zuldazar","Stranglethorn Vale 15, 16",0}},{},{},0,0},
   {8074,58,0,"Paragons of Power: The Augur's Belt","extra",{},0,{{"Maywiki of Zuldazar","Stranglethorn Vale 15, 16",0}},{},{},0,0},
   {8075,58,0,"Paragons of Power: The Augur's Hauberk","extra",{},0,{{"Maywiki of Zuldazar","Stranglethorn Vale 15, 16",0}},{},{},0,0},
@@ -2200,6 +2203,7 @@ data.WARLOCK = {
   {5019,"Shoot",{5019},1},
  },
  courses={
+  {33388,"Apprentice Riding",0,0,0,{{33388,20,1,0,0,0}}},
   {688,"Summon Imp",0,0,0,{{688,1,1,0,0,0}}},
   {348,"Immolate",0,0,0,{{348,3,1,0,0,0},{707,10,2,0,0,0},{1094,20,3,0,0,0},{2941,30,4,0,0,0},{11665,40,5,0,0,0},{11667,50,6,0,0,0},{11668,60,7,0,0,0},{25309,60,8,0,0,0},{27215,69,9,0,0,0},{47810,75,10,0,0,0},{47811,80,11,0,0,0}}},
   {172,"Corruption",0,0,0,{{172,4,1,0,0,0},{6222,14,2,0,0,0},{6223,24,3,0,0,0},{7648,34,4,0,0,0},{11671,44,5,0,0,0},{11672,54,6,0,0,0},{25311,60,7,0,0,0},{27216,65,8,0,0,0},{47812,71,9,0,0,0},{47813,77,10,0,0,0}}},
@@ -2412,6 +2416,7 @@ data.DRUID = {
   {5185,"Healing Touch",{5185,5186,5187,5188,5189,6778,8903,9758,9888,9889,25297,26978,26979,48377,48378},1},
  },
  courses={
+  {34090,"Expert Riding",0,0,0,{{34090,60,1,0,33391,0}}},
   {1126,"Mark of the Wild",0,0,0,{{1126,1,1,0,0,0},{5232,10,2,0,0,0},{6756,20,3,0,0,0},{5234,30,4,0,0,0},{8907,40,5,0,0,0},{9884,50,6,0,0,0},{9885,60,7,0,0,0},{26990,70,8,0,0,0},{48469,80,9,0,0,0}}},
   {8921,"Moonfire",0,0,0,{{8921,4,1,0,0,0},{8924,10,2,0,0,0},{8925,16,3,0,0,0},{8926,22,4,0,0,0},{8927,28,5,0,0,0},{8928,34,6,0,0,0},{8929,40,7,0,0,0},{9833,46,8,0,0,0},{9834,52,9,0,0,0},{9835,58,10,0,0,0},{26987,63,11,0,0,0},{26988,70,12,0,0,0},{48462,75,13,0,0,0},{48463,80,14,0,0,0}}},
   {774,"Rejuvenation",0,0,0,{{774,4,1,0,0,0},{1058,10,2,0,0,0},{1430,16,3,0,0,0},{2090,22,4,0,0,0},{2091,28,5,0,0,0},{3627,34,6,0,0,0},{8910,40,7,0,0,0},{9839,46,8,0,0,0},{9840,52,9,0,0,0},{9841,58,10,0,0,0},{25299,60,11,0,0,0},{26981,63,12,0,0,0},{26982,69,13,0,0,0},{48440,75,14,0,0,0},{48441,80,15,0,0,0}}},
