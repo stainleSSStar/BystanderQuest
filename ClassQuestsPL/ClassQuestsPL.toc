@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: ClassQuestsPL
-## Notes: Zadania klasowe, umiejętności i rangi u trenerów. Wpisz /klasa.
-## Version: 1.2.25
+## Notes: Zadania klasowe, umiejetnosci i rangi u trenerow. Wpisz /klasa.
+## Version: 1.2.26
 ## SavedVariablesPerCharacter: ClassQuestsPLChar
 Data.lua
 Audit.lua

@@ -52,17 +52,17 @@ local function showDetails(b)
     end
     if v.giver and v.giver~="" then
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine(v.kind=="Quest" and "Początek zadania" or "Gdzie zacząć",1,.82,.39)
+        GameTooltip:AddLine(v.kind=="Quest" and "Poczatek zadania" or "Gdzie zaczac",1,.82,.39)
         for line in v.giver:gmatch("[^\n]+") do GameTooltip:AddLine(line,.72,.83,.94,true) end
     end
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine("Kliknij, aby wypisać szczegóły na swoim czacie.",.6,.7,.79,true)
+    GameTooltip:AddLine("Kliknij, aby wypisac szczegoly na swoim czacie.",.6,.7,.79,true)
     GameTooltip:Show()
 end
 local function clickRow(b)
     local v=b.entry
     if not v then return end
-    C.say(v.title.."  #"..v.id.."  —  "..v.status)
+    C.say(v.title.."  #"..v.id.."  -  "..v.status)
     C.say(v.sub)
     if v.detail then for line in v.detail:gmatch("[^\n]+") do C.say(line) end end
     if v.giver and v.giver~=v.sub then for line in v.giver:gmatch("[^\n]+") do C.say(line) end end
@@ -94,21 +94,19 @@ end
 
 C.page=1
 C.offset=0
-local tabs={"Braki","Zadania","Z questów","Trener","Pozostałe","Startowe"}
+local tabs={"Braki","Zadania","Z questow","Trener","Pozostale","Startowe"}
 local captions={
-    "Brakujące skille, zadania do twojego poziomu i nauka u trenerów.",
-    "Ścieżka postaci. Brak wpisu oznacza, że serwer nie potwierdził oddania.",
-    "Znajomość umiejętności sprawdzana osobno od historii zadań.",
-    "Najwyższe rangi dla twojego poziomu i aktywnych talentów.",
-    "Inne warianty, zadania powtarzalne, archiwalne i dodatkowe źródła.",
-    "Podstawowe zdolności klasy. Wystarczy dowolna znana ranga.",
+    "Brakujace skille, zadania do twojego poziomu i nauka u trenerow.",
+    "Sciezka postaci. Brak wpisu oznacza, ze serwer nie potwierdzil oddania.",
+    "Znajomosc umiejetnosci sprawdzana osobno od historii zadan.",
+    "Najwyzsze rangi dla twojego poziomu i aktywnych talentow.",
+    "Inne warianty, zadania powtarzalne, archiwalne i dodatkowe zrodla.",
+    "Podstawowe zdolnosci klasy. Wystarczy dowolna znana ranga.",
 }
-local polish={["ą"]="a",["Ą"]="a",["ć"]="c",["Ć"]="c",["ę"]="e",["Ę"]="e",["ł"]="l",["Ł"]="l",
-              ["ń"]="n",["Ń"]="n",["ó"]="o",["Ó"]="o",["ś"]="s",["Ś"]="s",["ż"]="z",["Ż"]="z",["ź"]="z",["Ź"]="z"}
 local function fold(s)
     -- Names pasted from guides can contain curly quotes and hard spaces.
-    s=string.lower(s):gsub("[\195-\197][\128-\191]",polish)
-    s=s:gsub("’","'"):gsub("‘","'"):gsub("ʼ","'")
+    s=string.lower(C.plain(s))
+    s=s:gsub("\226\128\153","'"):gsub("\226\128\152","'"):gsub("\202\188","'")
     return (s:gsub("\194\160"," "):gsub("\226\128\175"," "):gsub("%s+"," "))
 end
 local function matches(v,phrase,id)
@@ -149,20 +147,20 @@ function C.render()
         b.txt:SetText(tabs[i].."  "..#o.pages[i])
         selectButton(b,C.page==i)
     end
-    f.flag.txt:SetText(C.only and "Tylko braki" or "Cała lista")
+    f.flag.txt:SetText(C.only and "Tylko braki" or "Cala lista")
     selectButton(f.flag,C.only)
     if C.page==1 or C.page==5 then f.flag:Hide() else f.flag:Show() end
     f.hint:SetText((phrase=="" and not f.editing) and "Szukaj nazwy, NPC lub ID" or "")
     f.empty:SetText("")
     if C.total==0 then
-        local msg="Brak wyników dla tego filtra."
+        local msg="Brak wynikow dla tego filtra."
         if phrase=="" then
             if C.page==1 then
-                if not o.haveHistory or o.pending then msg="Czekam na historię zadań. Umiejętności sprawdzam osobno."
-                elseif not o.haveSpells then msg="Brak danych o umiejętnościach."
-                else msg="Brak zaległości na liście dla tego poziomu." end
+                if not o.haveHistory or o.pending then msg="Czekam na historie zadan. Umiejetnosci sprawdzam osobno."
+                elseif not o.haveSpells then msg="Brak danych o umiejetnosciach."
+                else msg="Brak zaleglosci na liscie dla tego poziomu." end
             elseif C.page==3 and #data==0 then
-                msg="Ta klasa nie ma na liście stałych umiejętności z questów.\nPrzejdź do zakładki Trener."
+                msg="Ta klasa nie ma na liscie stalych umiejetnosci z questow.\nPrzejdz do zakladki Trener."
             end
         end
         f.empty:SetText(msg)
@@ -183,7 +181,7 @@ function C.render()
             b:Hide()
         end
     end
-    f.counter:SetText(C.total==0 and "0" or (C.offset+1).."–"..math.min(C.offset+N,C.total).." / "..C.total)
+    f.counter:SetText(C.total==0 and "0" or (C.offset+1).."-"..math.min(C.offset+N,C.total).." / "..C.total)
     if C.offset==0 then f.prev:Disable() else f.prev:Enable() end
     if C.offset+N>=C.total then f.next:Disable() else f.next:Enable() end
     color(f.prev.txt,C.offset==0 and "dim" or "gold")
@@ -224,7 +222,7 @@ local function draw()
         emblem:SetTexture("Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes")
         emblem:SetTexCoord(unpack(CLASS_ICON_TCOORDS[C.result.unit.class]))
     end
-    label(f,"GameFontNormalLarge",64,9,306,23,"LEFT","gold"):SetText("Księga klasowa")
+    label(f,"GameFontNormalLarge",64,9,306,23,"LEFT","gold"):SetText("Ksiega klasowa")
     f.person=label(f,"GameFontHighlightSmall",64,32,360,19,"LEFT","white")
     f.info=label(f,"GameFontHighlightSmall",391,9,315,20,"RIGHT","blue")
     f.summary=label(f,"GameFontHighlightSmall",430,32,276,19,"RIGHT","gold")
@@ -242,18 +240,18 @@ local function draw()
     e:SetPoint("TOPLEFT",f,"TOPLEFT",23,-109) e:SetWidth(186) e:SetHeight(25)
     e:SetFontObject(GameFontHighlightSmall) e:SetAutoFocus(false) e:SetMaxLetters(58)
     f.hint=label(f,"GameFontHighlightSmall",24,109,183,25,"LEFT","dim")
-    f.flag=button(f,228,109,111,25,"Cała lista",function()
+    f.flag=button(f,228,109,111,25,"Cala lista",function()
         C.only=not C.only C.offset=0 C.render()
     end)
     f.caption=label(f,"GameFontHighlightSmall",345,104,385,36,"RIGHT","dim")
     label(f,"GameFontHighlightSmall",58,137,42,18,"CENTER","dim"):SetText("POZ.")
-    label(f,"GameFontHighlightSmall",106,137,312,18,"LEFT","dim"):SetText("NAZWA I ŹRÓDŁO")
+    label(f,"GameFontHighlightSmall",106,137,312,18,"LEFT","dim"):SetText("NAZWA I ZRODLO")
     label(f,"GameFontHighlightSmall",550,137,169,18,"RIGHT","dim"):SetText("STAN")
     f.empty=label(f,"GameFontHighlight",30,249,W-60,112,"CENTER","white")
     f.rows={}
     for i=1,N do f.rows[i]=row(f,i) end
-    button(f,16,503,109,29,"Odśwież",function() C.refresh(true) end)
-    label(f,"GameFontHighlightSmall",139,503,377,29,"LEFT","dim"):SetText("Najedź po szczegóły. Kliknij, aby wyświetlić je na czacie.")
+    button(f,16,503,109,29,"Odswiez",function() C.refresh(true) end)
+    label(f,"GameFontHighlightSmall",139,503,377,29,"LEFT","dim"):SetText("Najedz po szczegoly. Kliknij, aby wyswietlic je na czacie.")
     f.prev=button(f,535,503,44,29,"<",function() scroll(-N) end)
     f.counter=label(f,"GameFontHighlight",581,503,104,29,"CENTER","white")
     f.next=button(f,688,503,44,29,">",function() scroll(N) end)
@@ -301,8 +299,8 @@ function C.minimap()
     pin:SetScript("OnDragStop",function(self) self:SetScript("OnUpdate",nil) end)
     pin:SetScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_LEFT")
-        GameTooltip:AddLine("Księga klasowa")
-        GameTooltip:AddLine("Kliknij, aby otworzyć. Przeciągnij, aby przesunąć.",1,1,1)
+        GameTooltip:AddLine("Ksiega klasowa")
+        GameTooltip:AddLine("Kliknij, aby otworzyc. Przeciagnij, aby przesunac.",1,1,1)
         GameTooltip:Show()
     end)
     pin:SetScript("OnLeave",function() GameTooltip:Hide() end)

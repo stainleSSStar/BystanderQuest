@@ -2,6 +2,23 @@
 local C = ClassQuestsPL
 C.races = {Human=1, Orc=2, Dwarf=4, NightElf=8, Scourge=16, Undead=16,
            Tauren=32, Gnome=64, Troll=128, BloodElf=512, Draenei=1024}
+-- ASCII labels even on clients without Polish glyphs. Leave other locales intact.
+local polish={
+    ["\196\133"]="a",    ["\196\135"]="c",    ["\196\153"]="e",
+    ["\197\130"]="l",    ["\197\132"]="n",    ["\195\179"]="o",
+    ["\197\155"]="s",    ["\197\186"]="z",    ["\197\188"]="z",
+    ["\196\132"]="A",    ["\196\134"]="C",    ["\196\152"]="E",
+    ["\197\129"]="L",    ["\197\131"]="N",    ["\195\147"]="O",
+    ["\197\154"]="S",    ["\197\185"]="Z",    ["\197\187"]="Z"
+}
+function C.plain(s)
+    if type(s)~="string" or not s:find("[\195-\197]") then return s end
+    return (s:gsub("[\195-\197][\128-\191]",polish))
+end
+local function spellInfo(id)
+    local name,rank,icon=GetSpellInfo(id)
+    return C.plain(name),C.plain(rank),icon
+end
 local function has(mask, bit)
     return mask==0 or (bit and mask % (2*bit) >= bit)
 end
@@ -16,7 +33,7 @@ local function unit()
         if level and level>=C.levelHint then C.levelHint=nil else level=C.levelHint end
     end
     return {class=c, race=r, bit=C.races[r], faction=s, level=level,
-        identity=(UnitName("player") or "").."   /   "..(cn or "?").."   /   "..(rn or "?").."   /   "..(s or "?")}
+        identity=C.plain((UnitName("player") or "").."   /   "..(cn or "?").."   /   "..(rn or "?").."   /   "..(s or "?"))}
 end
 C.unit=unit
 local function logIndex()
@@ -51,10 +68,51 @@ local function logIndex()
 end
 C.logIndex=logIndex
 
+-- Only unranked passives in this index can be identified by name.
+-- A name match must never promote a lower rank or a talent to a known spell.
+local passiveNames={
+    [107]="Block", [674]="Dual Wield", [750]="Plate Mail", [1860]="Safe Fall",
+    [2836]="Detect Traps", [3127]="Parry", [8737]="Mail", [12678]="Stance Mastery",
+    [20608]="Reincarnation", [20719]="Feline Grace", [49410]="Forceful Deflection",
+    [59879]="Blood Plague", [59921]="Frost Fever", [61455]="Runic Focus", [62600]="Savage Defense",
+}
+local armorNames={
+    [750]={"Plate Mail","Plate Armor","Plate Armour","Plate"},
+    [8737]={"Mail","Mail Armor","Mail Armour"},
+}
+local armorSlots={1,3,5,6,7,8,9,10}
+local function key(s)
+    if type(s)~="string" then return "" end
+    return (string.lower(C.plain(s)):gsub("%s+"," "):match("^%s*(.-)%s*$"))
+end
+local function armorEvidence(aliases)
+    -- Read only visible, learned skills. Never expand the player's headers.
+    if GetNumSkillLines and GetSkillLineInfo then
+        for i=1,(GetNumSkillLines() or 0) do
+            local name,header,_,rank=GetSkillLineInfo(i)
+            if (not header or header==0) and (tonumber(rank) or 0)>0 and aliases[key(name)] then
+                return "lista umiejetnosci"
+            end
+        end
+    end
+    -- Only the subtype of an actually equipped armor piece counts.
+    if GetInventoryItemLink and GetItemInfo then
+        for _,slot in ipairs(armorSlots) do
+            local link=GetInventoryItemLink("player",slot)
+            if link then
+                local _,_,_,_,_,_,subtype=GetItemInfo(link)
+                if aliases[key(subtype)] then return "zalozony pancerz" end
+            end
+        end
+    end
+end
+
 -- Mounts can be in the companion tab, passives in the General tab.
 local function knownSpells()
-    local book={}
-    local ready=type(IsSpellKnown)=="function"
+    local book,names,evidence,checked={},{},{},{}
+    local slotName=GetSpellName or GetSpellBookItemName
+    local check=type(IsSpellKnown)=="function" and IsSpellKnown
+    local ready=not not check
     if GetNumSpellTabs and GetSpellTabInfo then
         local tabs=tonumber(GetNumSpellTabs()) or 0
         local slots=0
@@ -65,24 +123,37 @@ local function knownSpells()
                 ready=false
             else
                 slots=slots+n
-                if GetSpellLink and n>0 then
+                if (GetSpellLink or slotName) and n>0 then
                     local readable=false
                     local bookType=BOOKTYPE_SPELL or "spell"
                     for i=offset+1,offset+n do
-                        local link,trade=GetSpellLink(i,bookType)
+                        local link,trade
+                        if GetSpellLink then link,trade=GetSpellLink(i,bookType) end
                         local id=type(link)=="string" and tonumber(link:match("spell:(%d+)"))
                         if id and id>0 then
                             book[id]=true
                             readable=true
-                        elseif not readable then
-                            -- Some professions and passives have no spell link.
-                            local name=GetSpellName and GetSpellName(i,bookType)
-                            readable=(type(name)=="string" and name~="") or
-                                (type(trade)=="string" and trade~="") or
-                                (type(link)=="string" and link:find("trade:",1,true)~=nil)
+                            -- Some servers link a different ID for a passive.
+                            if slotName and IsPassiveSpell and not passiveNames[id] then
+                                local passive=IsPassiveSpell(i,bookType)
+                                if passive and passive~=0 then
+                                    local name=key(slotName(i,bookType))
+                                    if name~="" then names[name]=true end
+                                end
+                            end
+                        elseif (type(trade)=="string" and trade~="") or
+                            (type(link)=="string" and link:find("trade:",1,true)) then
+                            readable=true
+                        elseif slotName then
+                            -- Scan every unlinked slot, even after a readable one.
+                            local name=key(slotName(i,bookType))
+                            if name~="" then
+                                readable=true
+                                names[name]=true
+                            end
                         end
                     end
-                    if not readable then ready=false end
+                    if GetSpellLink and not readable then ready=false end
                 end
             end
         end
@@ -98,14 +169,28 @@ local function knownSpells()
     end
     local function known(id)
         if book[id] then return true end
-        if type(IsSpellKnown)~="function" then return nil end
-        local value=IsSpellKnown(id)
+        local value=check and check(id)
         if value and value~=0 then return true end
+        if passiveNames[id] and not checked[id] then
+            checked[id]=true
+            -- GetSpellInfo alone merely identifies the spell, not ownership.
+            local localized=key(spellInfo(id))
+            local aliases={[key(passiveNames[id])]=true}
+            if localized~="" then aliases[localized]=true end
+            if armorNames[id] then
+                for _,alias in ipairs(armorNames[id]) do aliases[key(alias)]=true end
+            end
+            for name in pairs(aliases) do
+                if names[name] then evidence[id]="ksiega zaklec" break end
+            end
+            if not evidence[id] and armorNames[id] then evidence[id]=armorEvidence(aliases) end
+            if evidence[id] then book[id]=true return true end
+        end
         if ready then return false end
         return nil
     end
     if known(20154) then book[21084]=true end
-    return known,ready
+    return known,ready,evidence
 end
 local function seen(q,id)
     return q and q[id] and q[id]~=0
@@ -120,7 +205,7 @@ local function checkAny(known,ids)
     return flag
 end
 local function spellName(id,fallback)
-    local n,rank,icon=GetSpellInfo(id)
+    local n,rank,icon=spellInfo(id)
     if id==28272 then n=(n or "Polymorph").." ("..(rank and rank~="" and rank or "Pig")..")" end
     return n or C.rankNames[id] or fallback,icon
 end
@@ -207,7 +292,7 @@ function C.audit(history,logged,pending)
     local u=unit()
     local db=C.data[u.class]
     if not db or not u.bit then return nil end
-    local known,haveSpells=knownSpells()
+    local known,haveSpells,evidence=knownSpells()
     local log=logged or logIndex()
     pending=pending or {}
     local idx,eligible,chosen,routeScore=selectRoutes(db,u,history,log,pending)
@@ -229,7 +314,7 @@ function C.audit(history,logged,pending)
     local function givers(v)
         local good,other={},{}
         for _,n in ipairs(v[8]) do
-            local text=n[1]..(n[2]~="" and "  •  "..n[2] or "")
+            local text=n[1]..(n[2]~="" and "  /  "..n[2] or "")
             keep(other,text)
             if n[3]==0 or (n[3]==1101 and u.faction=="Alliance") or (n[3]==690 and u.faction=="Horde") then
                 keep(good,text)
@@ -277,12 +362,12 @@ function C.audit(history,logged,pending)
     local function limited(v)
         if otherStart[v[1]] and v[11]>0 then
             if pending[v[11]] then return "Czekam na dane" end
-            if log[v[11]] or seen(history,v[11]) then return "Etap minął" end
+            if log[v[11]] or seen(history,v[11]) then return "Etap minal" end
         end
         for _,id in ipairs(v[6]) do
             if id<0 and not log[-id] then
                 if pending[-id] then return "Czekam na dane" end
-                if seen(history,-id) then return "Etap minął" end
+                if seen(history,-id) then return "Etap minal" end
             end
         end
     end
@@ -290,8 +375,8 @@ function C.audit(history,logged,pending)
     -- Only describe access from known quest states. Inventory is not scanned.
     local function helperStatus(id)
         if id==1641 then
-            if seen(history,1642) then return "Etap minął" end
-            if log[1642] then return "Księga użyta" end
+            if seen(history,1642) then return "Etap minal" end
+            if log[1642] then return "Ksiega uzyta" end
             if pending[1642] then return "Czekam na dane" end
         elseif id==1645 then
             if seen(history,2997) or seen(history,2999) or seen(history,3000) then return end
@@ -299,12 +384,12 @@ function C.audit(history,logged,pending)
             if history then return "Dalszy etap" end
         elseif id==1789 or id==1790 then
             local before,after=id==1789 and 1779 or 1781,id==1789 and 1783 or 1786
-            if seen(history,after) then return "Etap minął" end
+            if seen(history,after) then return "Etap minal" end
             if pending[after] or pending[before] then return "Czekam na dane" end
             if history and not seen(history,before) then return "Dalszy etap" end
         elseif id==1462 or id==1463 then
             local after=id==1462 and 1521 or 1518
-            if seen(history,after) or log[after]=="Do oddania" then return "Etap minął" end
+            if seen(history,after) or log[after]=="Do oddania" then return "Etap minal" end
             if pending[after] then return "Czekam na dane" end
         end
     end
@@ -430,7 +515,7 @@ function C.audit(history,logged,pending)
             elseif pending[id] then status,color="Czekam na dane","dim"
             elseif done then status,color="Oddane","green"
             elseif old then status,color="Archiwalne","dim"
-            elseif not selected then status,color="Inna ścieżka","dim"
+            elseif not selected then status,color="Inna sciezka","dim"
             elseif window then status,color=window,"dim"
             elseif future then status,color="Od poz. "..lv,"dim"
             elseif kind=="rep" then status,color=helperStatus(id) or (history and "Powtarzalne" or "Bez danych"),"dim"
@@ -444,70 +529,70 @@ function C.audit(history,logged,pending)
             if alt then
                 if alt[4]~=title then title=title.." lub "..alt[4] end
                 if status=="Brak wpisu" then status="Do wyboru" end
-                sub="Wybierz jedno zadanie • #"..id.." lub #"..alt[1]
-                keep(details,"Wystarczy jedno z dwóch zadań. Druga możliwość • "..label(alt).."\n"..firstLine(givers(alt)))
+                sub="Wybierz jedno zadanie / #"..id.." lub #"..alt[1]
+                keep(details,"Wystarczy jedno z dwoch zadan. Druga mozliwosc / "..label(alt).."\n"..firstLine(givers(alt)))
             elseif window and otherStart[id] and not active and not done and selected then
-                sub="Następny etap • "..label(idx[v[11]])
+                sub="Nastepny etap / "..label(idx[v[11]])
             elseif window and not active and not done and selected then
-                sub="Dostępne tylko podczas zadania #"..math.abs(v[6][1])
+                sub="Dostepne tylko podczas zadania #"..math.abs(v[6][1])
             elseif (history or depth>0) and not old and not done and not active and selected and not future and not pending[id] then
                 if pending[first[1]] then sub="Czekam na potwierdzenie zadania #"..first[1]
-                elseif depth>0 and log[first[1]] then sub=log[first[1]].." • "..label(first)
-                elseif depth>0 and first[5]=="lead" then sub="Sprawdź wprowadzenie • "..label(first)
+                elseif depth>0 and log[first[1]] then sub=log[first[1]].." / "..label(first)
+                elseif depth>0 and first[5]=="lead" then sub="Sprawdz wprowadzenie / "..label(first)
                 elseif depth>0 then sub="Zacznij od: "..label(first)
-                elseif #pre>0 then sub="Sprawdź wymaganie: #"..pre[1] end
+                elseif #pre>0 then sub="Sprawdz wymaganie: #"..pre[1] end
             end
             local chest=C.chest[id]
             local setStep=C.dungeonSet[id]
             local nextID=v[11]
             if setStep then
-                keep(details,"Dungeon Set 2 • T0.5 • etap "..setStep.."/29")
-                keep(details,"Opcjonalna seria ulepszeń zestawu klasowego. Poza licznikiem braków.")
+                keep(details,"Dungeon Set 2 / T0.5 / etap "..setStep.."/29")
+                keep(details,"Opcjonalna seria ulepszen zestawu klasowego. Poza licznikiem brakow.")
                 nextID=setPath[setStep+1] or 0
             elseif id==9250 or id==9251 or v[7]==9257 then
-                keep(details,"Atiesh • seria historyczna. W standardowym WotLK nie można już zdobyć odłamków.")
-                if id==9250 then keep(details,"Frame of Atiesh #22727 • z 40 odłamków Splinter of Atiesh #22726.") end
+                keep(details,"Atiesh / seria historyczna. W standardowym WotLK nie mozna juz zdobyc odlamkow.")
+                if id==9250 then keep(details,"Frame of Atiesh #22727 / z 40 odlamkow Splinter of Atiesh #22726.") end
             elseif id==12781 then
-                keep(details,"Ebon Hold Gift Voucher #39713 • edycja kolekcjonerska")
-                keep(details,"Jeśli masz kupon, użyj go i oddaj u Siouxsie the Banshee w Ebon Hold. Dostępność zależy od serwera.")
-                keep(details,"Opcjonalne zadanie poza licznikiem braków.")
+                keep(details,"Ebon Hold Gift Voucher #39713 / edycja kolekcjonerska")
+                keep(details,"Jesli masz kupon, uzyj go i oddaj u Siouxsie the Banshee w Ebon Hold. Dostepnosc zalezy od serwera.")
+                keep(details,"Opcjonalne zadanie poza licznikiem brakow.")
             elseif v[13] then
-                keep(details,"Shadowmourne • etap "..v[13].."/10 • Icecrown Citadel")
-                keep(details,"Opcjonalna seria dla wojownika, paladyna i rycerza śmierci. Poza licznikiem braków.")
+                keep(details,"Shadowmourne / etap "..v[13].."/10 / Icecrown Citadel")
+                keep(details,"Opcjonalna seria dla wojownika, paladyna i rycerza smierci. Poza licznikiem brakow.")
                 if id==24748 then
-                    keep(details,"Przed oddaniem sprawdź łup z Lich Kinga. Sealed Chest #51315 rozpoczyna Personal Property #24914.")
+                    keep(details,"Przed oddaniem sprawdz lup z Lich Kinga. Sealed Chest #51315 rozpoczyna Personal Property #24914.")
                 end
             elseif chest then
-                keep(details,"Shadowmourne • opcjonalne zadania ze skrzyni • Icecrown Citadel")
+                keep(details,"Shadowmourne / opcjonalne zadania ze skrzyni / Icecrown Citadel")
                 if id==24914 then
-                    keep(details,"W AzerothCore walcz z Lich Kingiem z założonym Shadowmourne i zadaniem #24748 w dzienniku.")
-                    keep(details,"Jeśli masz już Sealed Chest #51315, użyj jej i zanieś do Highlorda Dariona Mograine'a.")
-                    keep(details,"Otwórz otrzymaną skrzynię. Pięć kolejnych zadań możesz oddawać w dowolnej kolejności.")
+                    keep(details,"W AzerothCore walcz z Lich Kingiem z zalozonym Shadowmourne i zadaniem #24748 w dzienniku.")
+                    keep(details,"Jesli masz juz Sealed Chest #51315, uzyj jej i zanies do Highlorda Dariona Mograine'a.")
+                    keep(details,"Otworz otrzymana skrzynie. Piec kolejnych zadan mozesz oddawac w dowolnej kolejnosci.")
                 else
                     keep(details,"W Unsealed Chest #51316 znajdziesz "..chest[2].." #"..chest[1]..".")
                 end
-                keep(details,"Nagroda • "..chest[4].." #"..chest[3])
+                keep(details,"Nagroda / "..chest[4].." #"..chest[3])
                 if id==24915 then
-                    keep(details,"Crimson Deathcharger #73313 • "..(known(73313) and "znany wierzchowiec" or "sprawdź listę wierzchowców"))
+                    keep(details,"Crimson Deathcharger #73313 / "..(known(73313) and "znany wierzchowiec" or "sprawdz liste wierzchowcow"))
                 end
-            elseif kind=="rep" then keep(details,"Zadanie powtarzalne. Historia nie potwierdza wszystkich wykonań.")
+            elseif kind=="rep" then keep(details,"Zadanie powtarzalne. Historia nie potwierdza wszystkich wykonan.")
             elseif old then keep(details,"Wpis historyczny lub bez pewnego startu w 3.3.5a.")
-            elseif not selected then keep(details,"Alternatywa poza wybraną ścieżką.")
+            elseif not selected then keep(details,"Alternatywa poza wybrana sciezka.")
             elseif kind=="lead" then
-                keep(details,active and "Aktywne wprowadzenie liczy się w brakach do czasu oddania lub porzucenia."
-                    or "Wprowadzenie lub opcjonalny wariant. Poza licznikiem braków.")
+                keep(details,active and "Aktywne wprowadzenie liczy sie w brakach do czasu oddania lub porzucenia."
+                    or "Wprowadzenie lub opcjonalny wariant. Poza licznikiem brakow.")
             elseif kind=="extra" then keep(details,"Zadanie spoza kategorii klasowej, np. wymiana zestawu.") end
             if C.questNotes[id] then keep(details,C.questNotes[id]) end
             if kind=="lead" then
-                keep(details,"Zakończenie • "..C.introEnd[id])
-                if active and active~="Nieudane" then sub="Zakończenie • "..C.introEnd[id] end
+                keep(details,"Zakonczenie / "..C.introEnd[id])
+                if active and active~="Nieudane" then sub="Zakonczenie / "..C.introEnd[id] end
                 if id==1793 or id==1794 then
-                    keep(details,"Użyj Tome of Valor #6776 z torby.")
+                    keep(details,"Uzyj Tome of Valor #6776 z torby.")
                 elseif v[11]==1642 or v[11]==1646 then
-                    keep(details,"Odbierz księgę z zadania #"..(v[11]-1).." i użyj jej w torbie.")
+                    keep(details,"Odbierz ksiege z zadania #"..(v[11]-1).." i uzyj jej w torbie.")
                 end
             end
-            if v[12]>0 then keep(details,"Wymagana umiejętność Riding: "..v[12]) end
+            if v[12]>0 then keep(details,"Wymagana umiejetnosc Riding: "..v[12]) end
             if v[6][1] then
                 for _,p in ipairs(v[6]) do
                     local z=math.abs(p)
@@ -517,90 +602,90 @@ function C.audit(history,logged,pending)
                 end
             end
             if idx[nextID] and chosen[nextID] and (old or idx[nextID][5]~="old") then
-                keep(details,"Następne: "..label(idx[nextID]))
+                keep(details,"Nastepne: "..label(idx[nextID]))
             elseif kind=="lead" and eligible[nextID] then
-                keep(details,"Kolejny etap tego wariantu • "..label(idx[nextID]))
+                keep(details,"Kolejny etap tego wariantu / "..label(idx[nextID]))
             end
             for _,later in ipairs(following[id] or {}) do
                 local text=label(later)
                 if id==4976 and later[1]==4964 and routeScore[7]==1 then
                     text=text.." lub "..label(idx[4975])
                 end
-                keep(details,"Dalszy etap • "..text)
+                keep(details,"Dalszy etap / "..text)
             end
             for _,helper in ipairs(helpers[id] or {}) do
-                keep(details,"W trakcie tego zadania • "..label(helper).."\n"..firstLine(givers(helper)))
+                keep(details,"W trakcie tego zadania / "..label(helper).."\n"..firstLine(givers(helper)))
                 if id==1799 and routeScore[7]==1 then
-                    keep(details,"Druga możliwość • "..label(idx[4963]).."\n"..firstLine(givers(idx[4963])))
+                    keep(details,"Druga mozliwosc / "..label(idx[4963]).."\n"..firstLine(givers(idx[4963])))
                 end
             end
             if depth>0 and not active and not done and not pending[first[1]] then
-                local prefix=log[first[1]] and (log[first[1]].." • ") or
-                    (first[5]=="lead" and "Sprawdź wprowadzenie • " or "Początek zaległości: ")
+                local prefix=log[first[1]] and (log[first[1]].." / ") or
+                    (first[5]=="lead" and "Sprawdz wprowadzenie / " or "Poczatek zaleglosci: ")
                 keep(details,prefix..label(first).."\n"..firstLine(destination(first)))
             end
             for _,s in ipairs(v[9]) do
                 local skill=info[s]
                 local ok=checkAny(known,skill[3])
-                keep(needs,skill[2]..(ok and " (+)" or ok==false and " (–)" or " (?)").." #"..s)
+                keep(needs,skill[2]..(ok and " (+)" or ok==false and " (-)" or " (?)").." #"..s)
                 if selected or (done and has(v[3],u.bit)) then
                     local before=rewardFor[s]
                     if not before or (done and (not seen(history,before[1]) or selected)) then rewardFor[s]=v end
                 end
             end
-            if #needs>0 then keep(details,"Umiejętności: "..table.concat(needs,", ")) end
+            if #needs>0 then keep(details,"Umiejetnosci: "..table.concat(needs,", ")) end
             if id>=1839 and id<=1841 then
-                keep(details,"Zależnie od serwera Thun'grim oferuje wprowadzenie dla twojej rasy albo wszystkie trzy.")
+                keep(details,"Zaleznie od serwera Thun'grim oferuje wprowadzenie dla twojej rasy albo wszystkie trzy.")
             elseif id==1705 or id==1708 or id==1710 then
-                keep(details,"Jeśli po #1701 NPC nie oferuje zadania, sprawdź też Furen's Armor #1782.")
+                keep(details,"Jesli po #1701 NPC nie oferuje zadania, sprawdz tez Furen's Armor #1782.")
             end
             if C.introPrev[id] then
-                keep(details,"W AzerothCore najpierw oddaj "..label(idx[C.introPrev[id]])..". Na innych serwerach wprowadzenie może być opcjonalne.")
+                keep(details,"W AzerothCore najpierw oddaj "..label(idx[C.introPrev[id]])..". Na innych serwerach wprowadzenie moze byc opcjonalne.")
                 if id==1842 or id==1844 or id==1846 then
-                    keep(details,"Jeśli Thun'grim nie oferuje wprowadzenia po #1838, sprawdź też Brutal Hauberk #1848.")
+                    keep(details,"Jesli Thun'grim nie oferuje wprowadzenia po #1838, sprawdz tez Brutal Hauberk #1848.")
                 end
             end
             if id==1642 or id==1646 then
-                keep(details,"Odbierz Tome of Divinity z zadania #"..(id-1)..". Użyj księgi w torbie i oddaj zadanie przed kolejnym etapem.")
-                if id==1646 then keep(details,"Jeśli Tiza nie oferuje księgi, sprawdź wprowadzenie #2997, #2999 lub #3000.") end
+                keep(details,"Odbierz Tome of Divinity z zadania #"..(id-1)..". Uzyj ksiegi w torbie i oddaj zadanie przed kolejnym etapem.")
+                if id==1646 then keep(details,"Jesli Tiza nie oferuje ksiegi, sprawdz wprowadzenie #2997, #2999 lub #3000.") end
             elseif id==1649 then
-                keep(details,"Odbierz Tome of Valor z zadania #1793 lub #1794 i użyj księgi w torbie.")
+                keep(details,"Odbierz Tome of Valor z zadania #1793 lub #1794 i uzyj ksiegi w torbie.")
             elseif id==1783 or id==1786 then
-                keep(details,"Po utracie Symbol of Life sprawdź zadanie #"..(id==1783 and 1789 or 1790)..".")
+                keep(details,"Po utracie Symbol of Life sprawdz zadanie #"..(id==1783 and 1789 or 1790)..".")
             elseif id==13622 then
-                keep(details,"Val'anyr • 1/2 • Ulduar. Połącz 30 Fragment of Val'anyr #45038 i użyj Shattered Fragments of Val'anyr #45039.")
+                keep(details,"Val'anyr / 1/2 / Ulduar. Polacz 30 Fragment of Val'anyr #45038 i uzyj Shattered Fragments of Val'anyr #45039.")
             elseif id==13629 then
-                keep(details,"Val'anyr • 2/2 • Ulduar. Po oddaniu Ancient History skorzystaj z Archivum Console.")
+                keep(details,"Val'anyr / 2/2 / Ulduar. Po oddaniu Ancient History skorzystaj z Archivum Console.")
             elseif id==13794 or id==13795 then
-                keep(details,"Wymaga oddania jednego z wariantów A Champion Rises na Argent Tournament.")
+                keep(details,"Wymaga oddania jednego z wariantow A Champion Rises na Argent Tournament.")
             end
-            if id==5921 or id==5922 then keep(details,"Teleport otrzymujesz przy przyjęciu zadania.") end
+            if id==5921 or id==5922 then keep(details,"Teleport otrzymujesz przy przyjeciu zadania.") end
             if id==1531 or id==1532 or id==9554 then keep(details,"Nagroda: Air Totem (przedmiot).") end
             if id==7647 or id==9737 or id==12687 or id==7631 then
                 local ride=riding(150)
-                keep(details,"Dodatkowo Journeyman Riding • "..(ride and "znane" or ride==false and "nie wykryto" or "brak danych"))
+                keep(details,"Dodatkowo Journeyman Riding / "..(ride and "znane" or ride==false and "nie wykryto" or "brak danych"))
             end
-            if id==12657 then keep(details,"Dominion Over Acherus • efekt ruchu w Acherus, poza listą zaklęć.") end
-            if id==14100 or id==14111 then keep(details,"Nagroda • Totem of the Earthen Ring (przedmiot). Do wymiany przygotuj cztery totemy. Dodatek nie sprawdza torby.") end
+            if id==12657 then keep(details,"Dominion Over Acherus / efekt ruchu w Acherus, poza lista zaklec.") end
+            if id==14100 or id==14111 then keep(details,"Nagroda / Totem of the Earthen Ring (przedmiot). Do wymiany przygotuj cztery totemy. Dodatek nie sprawdza torby.") end
             if id==2359 or id==2478 then
-                keep(details,"Nagroda • Recipe: Thistle Tea #18160. Użyj przepisu przy Cooking 60, aby poznać Thistle Tea #9513.")
+                keep(details,"Nagroda / Recipe: Thistle Tea #18160. Uzyj przepisu przy Cooking 60, aby poznac Thistle Tea #9513.")
             end
-            if id==1103 then keep(details,"Pomocniczy etap na wypadek pominięcia rozmowy z żywiołakiem.") end
+            if id==1103 then keep(details,"Pomocniczy etap na wypadek pominiecia rozmowy z zywiolakiem.") end
             if v[10][1]==7 then
-                keep(details,"Wybór odłamka decyduje o zakończeniu. Felhound – Dar'Orahil, Infernal – Noh'Orahil.")
+                keep(details,"Wybor odlamka decyduje o zakonczeniu. Felhound - Dar'Orahil, Infernal - Noh'Orahil.")
                 if selected and routeScore[7]==1 and not window then
                     -- Keep both IDs on the shared row until the shard is chosen.
                     alt=idx[id==4962 and 4963 or 4975]
                     title=title.." lub "..alt[4]
-                    keep(details,"Alternatywa • "..label(alt).."\n"..firstLine(givers(alt)))
+                    keep(details,"Alternatywa / "..label(alt).."\n"..firstLine(givers(alt)))
                     if status=="Brak wpisu" then status="Do wyboru" end
                     if id==4964 and seen(history,1799) and seen(history,4976) and not log[1799] then
-                        status,color="Sprawdź wariant","dim"
-                        sub="W historii brakuje informacji o wybranym odłamku."
+                        status,color="Sprawdz wariant","dim"
+                        sub="W historii brakuje informacji o wybranym odlamku."
                     end
                 end
             end
-            if active=="Zwinięte" then keep(details,"Rozwiń dział dziennika, aby sprawdzić aktualny stan.") end
+            if active=="Zwiniete" then keep(details,"Rozwin dzial dziennika, aby sprawdzic aktualny stan.") end
             local priority=active and 2 or depth==0 and 3 or 4
             local row={kind="Quest",id=id,level=lv,title=title,sub=sub,status=status,color=color,depth=depth,chainStep=v[13],
               prio=priority,detail=table.concat(details,"\n"),giver=giver,missing=incomplete,done=done,active=active}
@@ -641,7 +726,7 @@ function C.audit(history,logged,pending)
             local learned=checkAny(known,skill[3])
             local future=not learned and lv>u.level and lv
             local title,icon=spellName(id,skill[2])
-            if skill[5]>1 then title=title.."  •  ranga "..skill[5] end
+            if skill[5]>1 then title=title.."  /  ranga "..skill[5] end
             local status,color=missingStatus(learned,future)
             local blocked=v[12]>0 and not riding(v[12]) and not learned and not future
             if blocked and haveSpells then status,color="Riding "..v[12],"dim" end
@@ -650,21 +735,21 @@ function C.audit(history,logged,pending)
             if v[12]>0 then keep(detail,"Riding: "..v[12]) end
             local checkIntro=first~=v and first[5]=="lead" and not log[first[1]]
             if first~=v and not pending[first[1]] then
-                keep(detail,(log[first[1]] and log[first[1]].." • " or checkIntro and "Sprawdź wprowadzenie • " or "Zacznij od: ")..label(first))
+                keep(detail,(log[first[1]] and log[first[1]].." / " or checkIntro and "Sprawdz wprowadzenie / " or "Zacznij od: ")..label(first))
             end
-            if id==18960 then keep(detail,"Otrzymujesz przy przyjęciu zadania.") end
-            if id==53428 then keep(detail,"Po nauce sprawdź w Runeforging pierwsze dwie runy • Rune of Cinderglacier i Rune of Razorice.") end
-            if skill[4]>0 then keep(detail,"Również u trenera od poziomu "..skill[4]..".") end
+            if id==18960 then keep(detail,"Otrzymujesz przy przyjeciu zadania.") end
+            if id==53428 then keep(detail,"Po nauce sprawdz w Runeforging pierwsze dwie runy / Rune of Cinderglacier i Rune of Razorice.") end
+            if skill[4]>0 then keep(detail,"Rowniez u trenera od poziomu "..skill[4]..".") end
             local book=bookFor[id]
-            if book then keep(detail,"Inne źródło • "..book[4].."  #"..book[2].." (poz. "..book[3]..")") end
-            if learned==false and seen(history,v[1]) then keep(detail,"Serwer potwierdza oddanie. Sprawdź księgę zaklęć i zasady serwera.") end
+            if book then keep(detail,"Inne zrodlo / "..book[4].."  #"..book[2].." (poz. "..book[3]..")") end
+            if learned==false and seen(history,v[1]) then keep(detail,"Serwer potwierdza oddanie. Sprawdz ksiege zaklec i zasady serwera.") end
             local sub=(first==v and "Quest: " or "Zacznij od: ")..label(first)
-            if checkIntro then sub="Sprawdź wprowadzenie • "..label(first) end
-            if learned==false and seen(history,v[1]) then sub="Quest oddany • "..label(v) end
-            if log[first[1]] then sub=log[first[1]].." • "..label(first) end
+            if checkIntro then sub="Sprawdz wprowadzenie / "..label(first) end
+            if learned==false and seen(history,v[1]) then sub="Quest oddany / "..label(v) end
+            if log[first[1]] then sub=log[first[1]].." / "..label(first) end
             if pending[first[1]] then sub="Czekam na potwierdzenie zadania #"..first[1] end
             if skill[4]>0 and skill[4]<=u.level then sub=sub.."  /  trener" end
-            local row={kind="Umiejętność",id=id,level=lv,title=title,icon=icon,sub=sub,
+            local row={kind="Umiejetnosc",id=id,level=lv,title=title,icon=icon,sub=sub,
                 detail=table.concat(detail,"\n"),status=status,color=color,giver=destination(first),depth=0,
                 prio=1,missing=learned==false and not future and not blocked,search=title.." "..id.." "..skill[2].." "..label(v).." "..sub.." "..(book and book[4].." "..book[2] or "")}
             row.search=row.search.." "..row.giver
@@ -675,7 +760,7 @@ function C.audit(history,logged,pending)
                 if qid~=v[1] then
                     keep(row.relatedIDs,qid)
                     local other=label(idx[qid])
-                    row.detail=row.detail.."\nInne zadanie z tą umiejętnością • "..other
+                    row.detail=row.detail.."\nInne zadanie z ta umiejetnoscia / "..other
                     row.search=row.search.." "..other.." "..givers(idx[qid])
                 end
             end
@@ -695,24 +780,24 @@ function C.audit(history,logged,pending)
             local quest=idx[u.faction=="Alliance" and 2359 or 2478]
             local title,icon=spellName(id,base)
             local learned=known(id)
-            local detail=book.."  #"..item.."  •  Cooking 60\nNagroda za "..label(quest).." (poz. "..lv..")."
-                .."\nOddanie zadania nie potwierdza użycia przepisu. Sprawdź listę przepisów Cooking."
-            keep(extras,{kind="Przepis",id=id,level=lv,title=title,icon=icon,sub=book.."  •  Cooking 60",
-                detail=detail,status=learned and "Znana" or "Sprawdź Cooking",color=learned and "green" or "dim",
+            local detail=book.."  #"..item.."  /  Cooking 60\nNagroda za "..label(quest).." (poz. "..lv..")."
+                .."\nOddanie zadania nie potwierdza uzycia przepisu. Sprawdz liste przepisow Cooking."
+            keep(extras,{kind="Przepis",id=id,level=lv,title=title,icon=icon,sub=book.."  /  Cooking 60",
+                detail=detail,status=learned and "Znana" or "Sprawdz Cooking",color=learned and "green" or "dim",
                 depth=0,prio=6,missing=false,ids=tostring(item),search="przepis "..title.." "..detail})
         elseif not byID[id] then
             local title,icon=spellName(id,base)
             if variant~="" then title=title.." ("..variant..")" end
             local learned=known(id)
             local status,color=missingStatus(learned,lv>u.level and lv)
-            if learned==false and lv<=u.level then status,color="Nieznana • opcja","blue" end
-            local detail="Opcjonalna zdolność z przedmiotu. Poza licznikiem braków.\n"..book.."  #"..item
+            if learned==false and lv<=u.level then status,color="Nieznana / opcja","blue" end
+            local detail="Opcjonalna zdolnosc z przedmiotu. Poza licznikiem brakow.\n"..book.."  #"..item
             if id==61024 then detail=detail.."\nWymaga Arcane Intellect." end
             if id==61316 then detail=detail.."\nWymaga Arcane Brilliance." end
-            keep(extras,{kind="Z księgi",id=id,level=lv,title=title,icon=icon,sub=book.."  #"..item,
+            keep(extras,{kind="Z ksiegi",id=id,level=lv,title=title,icon=icon,sub=book.."  #"..item,
                 detail=detail,
                 status=status,color=color,depth=0,prio=6,missing=false,
-                ids=tostring(item),search="księga "..title.." "..base.." "..book.." "..id.." "..item})
+                ids=tostring(item),search="ksiega "..title.." "..base.." "..book.." "..id.." "..item})
         end
     end
     local missingStart={}
@@ -721,20 +806,21 @@ function C.audit(history,logged,pending)
         local learned=checkAny(known,ranks)
         local title,icon=spellName(id,base)
         local status,color=missingStatus(learned,lv>u.level and lv)
-        local sub=passive and "Pasywna zdolność startowa" or "Umiejętność startowa klasy"
-        local detail="Wystarczy dowolna ranga. Jeśli jej brakuje, sprawdź księgę zaklęć i zasady serwera."
+        local sub=passive and "Pasywna zdolnosc startowa" or "Umiejetnosc startowa klasy"
+        local detail="Wystarczy dowolna ranga. Jesli jej brakuje, sprawdz ksiege zaklec i zasady serwera."
         if id==5019 then
-            sub="Atak różdżką • Wands"
-            detail="W księdze zaklęć sprawdź Shoot dla różdżek (#5019). Strzał z łuku, kuszy lub broni palnej ma inne ID."
+            sub="Atak rozdzka / Wands"
+            detail="W ksiedze zaklec sprawdz Shoot dla rozdzek (#5019). Strzal z luku, kuszy lub broni palnej ma inne ID."
         elseif id==2764 then
-            sub="Rzut bronią • Thrown"
-            detail="Sprawdź Throw w księdze zaklęć oraz umiejętność Thrown. Dostępność broni miotanej na starcie zależy od serwera."
+            sub="Rzut bronia / Thrown"
+            detail="Sprawdz Throw w ksiedze zaklec oraz umiejetnosc Thrown. Dostepnosc broni miotanej na starcie zalezy od serwera."
         elseif passive then
-            detail="Postać otrzymuje tę zdolność automatycznie. Jeśli jej brakuje, sprawdź księgę zaklęć i zasady serwera."
+            detail="Postac otrzymuje te zdolnosc automatycznie. Jesli jej brakuje, sprawdz ksiege zaklec i zasady serwera."
             if id==59879 or id==59921 then
-                detail=detail.."\nSprawdzam pasywny czar w księdze postaci. Stan choroby na celu nie wpływa na wynik."
+                detail=detail.."\nSprawdzam pasywny czar w ksiedze postaci. Stan choroby na celu nie wplywa na wynik."
             end
         end
+        if evidence[id] then detail=detail.."\nPotwierdzenie - "..evidence[id] end
         local row={kind="Startowa",id=id,level=lv,title=title,icon=icon,sub=sub,detail=detail,
             status=status,color=color,depth=0,prio=1,missing=learned==false and lv<=u.level,
             ids=table.concat(ranks," "),search=title.." "..base.." "..table.concat(ranks," ")}
@@ -764,7 +850,7 @@ function C.audit(history,logged,pending)
         end
     end
     local function requirement(id)
-        return (GetSpellInfo(id) or names[id] or "")..(suffix[id] or "").." #"..id
+        return (spellInfo(id) or names[id] or "")..(suffix[id] or "").." #"..id
     end
     local function rideOK(step)
         return (step[4]==0 or riding(step[4])) and (step[5]==0 or known(step[5]) or riding(150))
@@ -799,10 +885,10 @@ function C.audit(history,logged,pending)
                 local detail,dependencies={},{}
                 local linked=missingStart[root]
                 if root==53341 or root==53343 then
-                    keep(detail,"Sprawdź Runeforging po zadaniu The Emblazoned Runeblade #12619. To jedna z dwóch początkowych run.")
+                    keep(detail,"Sprawdz Runeforging po zadaniu The Emblazoned Runeblade #12619. To jedna z dwoch poczatkowych run.")
                 end
                 if root==674 and u.class=="ROGUE" then
-                    keep(detail,"W 3.3.5a łotrzyk zna Dual Wield od poziomu 1. Poziom 10 dotyczy oferty trenera.")
+                    keep(detail,"W 3.3.5a lotrzyk zna Dual Wield od poziomu 1. Poziom 10 dotyczy oferty trenera.")
                 end
                 local nextRank,need,needRank
                 for _,step in ipairs(steps) do
@@ -815,16 +901,16 @@ function C.audit(history,logged,pending)
                         local req=step[6]
                         if req>0 and not satisfied[req] and not known(req) then
                             if not need then need,needRank=req,step[3] end
-                            keep(dependencies,"Wymagana umiejętność dla rangi "..step[3].." • "..requirement(req))
+                            keep(dependencies,"Wymagana umiejetnosc dla rangi "..step[3].." / "..requirement(req))
                         end
                     end
                 end
                 local ranked=(#steps>1 or rank>1)
                 if ranked and (haveSpells or ok) then
                     if current>rank then
-                        sub="Znana ranga "..current.."  •  u trenera do rangi "..rank
+                        sub="Znana ranga "..current.."  /  u trenera do rangi "..rank
                     else
-                        sub=sub.."  •  ranga "..current.." / "..rank
+                        sub=sub.."  /  ranga "..current.." / "..rank
                     end
                     local list={}
                     for _,z in ipairs(steps) do
@@ -835,10 +921,10 @@ function C.audit(history,logged,pending)
                     if #list>0 then keep(detail,"Do nauki: "..table.concat(list,", ")) end
                 end
                 if currID then
-                    local knownName=GetSpellInfo(currID) or C.rankNames[currID] or (info[currID] and info[currID][2]) or base
+                    local knownName=spellInfo(currID) or C.rankNames[currID] or (info[currID] and info[currID][2]) or base
                     keep(detail,"Znane: "..knownName.."  #"..currID)
                 end
-                if gate~=0 then keep(detail,"Wymaga talentu: "..(GetSpellInfo(gate) or base)) end
+                if gate~=0 then keep(detail,"Wymaga talentu: "..(spellInfo(gate) or base)) end
                 if ride~=0 or prereq~=0 then keep(detail,"Wymagany Riding: "..(ride~=0 and ride or 150)) end
                 if choice~=best and best then keep(detail,"Kolejna forma wymaga Riding "..best[4]..".") end
                 for _,line in ipairs(dependencies) do keep(detail,line) end
@@ -847,7 +933,7 @@ function C.audit(history,logged,pending)
                     local quest=rewardFor[root]
                     if quest and seen(history,quest[1]) then
                         status,color="Brak podstawy","orange"
-                        keep(detail,"Quest już oddany. Sprawdź podstawową umiejętność w księdze zaklęć.")
+                        keep(detail,"Quest juz oddany. Sprawdz podstawowa umiejetnosc w ksiedze zaklec.")
                     else
                         status,color="Najpierw quest","dim"
                     end
@@ -860,24 +946,26 @@ function C.audit(history,logged,pending)
                 -- the trainer can already teach one or more earlier ranks.
                 local partial=lacks and need and needRank>nextRank
                 if partial then
-                    local ready=nextRank==needRank-1 and "ranga "..nextRank or "rangi "..nextRank.."–"..(needRank-1)
-                    sub="Teraz "..ready.."  •  dodatkowy wymóg od rangi "..needRank
+                    local ready=nextRank==needRank-1 and "ranga "..nextRank or "rangi "..nextRank.."-"..(needRank-1)
+                    sub="Teraz "..ready.."  /  dodatkowy wymog od rangi "..needRank
                 elseif lacks and need then
                     status="Warunek nauki"
                     sub="Najpierw "..requirement(need)
                     if byID[need] and byID[need].missing then
-                        keep(detail,byID[need].title.." • "..byID[need].sub)
+                        keep(detail,byID[need].title.." / "..byID[need].sub)
                     end
                 end
+                if evidence[id] then keep(detail,"Potwierdzenie - "..evidence[id]) end
                 local row={kind="Trener",id=id,level=lv,title=title,icon=icon,sub=sub,detail=table.concat(detail,"\n"),
                    color=color,status=status,depth=0,prio=5,missing=lacks,ids=table.concat(ids," "),search=base.." "..title.." "..table.concat(ids," ").." "..sub}
+                if armorNames[id] then row.search=row.search.." "..table.concat(armorNames[id]," ") end
                 if partial then row.search=row.search.." "..table.concat(dependencies," ") end
                 keep(training,row)
                 if lacks and linked then
                     -- Keep a single alert, including the path to the top trainer rank.
                     local trainerHint=sub.."  #"..id
                     if linked.level>lv and linked.id~=id then
-                        trainerHint=trainerHint.." • "..title.." (poz. "..lv..")"
+                        trainerHint=trainerHint.." / "..title.." (poz. "..lv..")"
                     end
                     linked.detail=linked.detail.."\n"..trainerHint
                     if #detail>0 then linked.detail=linked.detail.."\n"..table.concat(detail,"\n") end

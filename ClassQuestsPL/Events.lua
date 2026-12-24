@@ -32,8 +32,8 @@ local function summary(note)
     local o=C.result
     if not o then return end
     local q,s,t=C.counts(o)
-    C.say((note and note.."  •  " or "").."Do sprawdzenia • zadania |cffffcb83"..q.."|r, skille |cffffcb83"..s..
-        "|r (w tym u trenera |cffffcb83"..t.."|r). Z questów "..(o.haveSpells and o.skills or "?")..
+    C.say((note and note.."  /  " or "").."Do sprawdzenia / zadania |cffffcb83"..q.."|r, skille |cffffcb83"..s..
+        "|r (w tym u trenera |cffffcb83"..t.."|r). Z questow "..(o.haveSpells and o.skills or "?")..
         ", startowe "..(o.haveSpells and o.start or "?")..".  |cff8bcaff/klasa|r")
 end
 local function announce()
@@ -47,14 +47,14 @@ local function announce()
     if show then summary(problem) end
 end
 function C.statusText()
-    if waiting then return "Pobieram historię zadań…" end
+    if waiting then return "Pobieram historie zadan..." end
     if problem then return problem end
     if next(pending) or hiddenChange then return "Czekam na potwierdzenie zmiany w dzienniku" end
-    if C.result and not C.result.haveSpells then return "Brak pełnych danych z księgi zaklęć" end
-    if lastHidden==-1 then return "Rozwiń zwinięte działy dziennika" end
-    if lastHidden and lastHidden>0 then return "Ukryte wpisy: "..lastHidden.."   /   Rozwiń dziennik" end
+    if C.result and not C.result.haveSpells then return "Brak pelnych danych z ksiegi zaklec" end
+    if lastHidden==-1 then return "Rozwin zwiniete dzialy dziennika" end
+    if lastHidden and lastHidden>0 then return "Ukryte wpisy: "..lastHidden.."   /   Rozwin dziennik" end
     if received then return "Historia pobrana   /   W dzienniku: "..(C.result and C.result.current or 0) end
-    return "Oczekuję na historię"
+    return "Oczekuje na historie"
 end
 local function visible() return C.window and C.window:IsShown() end
 local function refreshLater()
@@ -94,7 +94,7 @@ local function restoreHidden(change,snapshot)
     end
     if n~=lastHidden then return end
     for id,header in pairs(change.ids) do
-        if not snapshot[id] and not lastLog[id] then lastLog[id],sections[id]="Zwinięte",header end
+        if not snapshot[id] and not lastLog[id] then lastLog[id],sections[id]="Zwiniete",header end
     end
 end
 -- Compare snapshots even for manual or spellbook scans. A vanished quest
@@ -140,7 +140,7 @@ function C.rebuild(onlyChanges)
                 local done=history and history[id]
                 if header and collapsed[header] and hidden~=0 and not loss
                     and (not done or (tracked[id] and tracked[id][5]=="rep")) then
-                    log[id],headers[id]="Zwinięte",header
+                    log[id],headers[id]="Zwiniete",header
                 elseif tracked[id] and not done then
                     pending[id]=true
                     refreshLater()
@@ -161,7 +161,7 @@ function C.rebuild(onlyChanges)
     local slots={}
     if hidden>0 then
         for id,state in pairs(log) do
-            if state=="Zwinięte" and not (history and history[id]) then slots[id]=headers[id] end
+            if state=="Zwiniete" and not (history and history[id]) then slots[id]=headers[id] end
         end
         if not loss then
             for id,header in pairs(hiddenSlots) do
@@ -180,26 +180,26 @@ local function noAnswer()
     if not waiting then return end
     waiting=false
     tasks.timeout=nil
-    problem=history and "Brak odpowiedzi • poprzednia historia" or "Brak odpowiedzi • historia nieznana"
+    problem=history and "Brak odpowiedzi / poprzednia historia" or "Brak odpowiedzi / historia nieznana"
     C.rebuild() announce()
     if not visible() then return end
     if not retry then
         retry=true
         refreshLater()
-        C.say("Brak historii z serwera. Ponowię zapytanie po upływie limitu.")
+        C.say("Brak historii z serwera. Ponowie zapytanie po uplywie limitu.")
     else
-        C.say("Serwer nie zwrócił historii. Użyj przycisku Odśwież za minutę.")
+        C.say("Serwer nie zwrocil historii. Uzyj przycisku Odswiez za minute.")
     end
 end
 function C.refresh(manual,dirty)
     if manual then retry=false C.rebuild() end
     if not QueryQuestsCompleted or not GetQuestsCompleted then
-        problem="Klient nie udostępnia historii zadań"
+        problem="Klient nie udostepnia historii zadan"
         C.render() announce() return
     end
     if waiting then
         if dirty then refreshLater() end
-        if manual then C.say("Czekam na odpowiedź serwera.") end
+        if manual then C.say("Czekam na odpowiedz serwera.") end
         return
     end
     local now=GetTime()
@@ -209,7 +209,7 @@ function C.refresh(manual,dirty)
             defer("refresh",61-(now-since),function() C.refresh(manual,true) end)
         end
         if manual then
-            C.say("Sprawdzono skille i dziennik. Odświeżę historię za "..math.ceil(61-(now-since)).." s.")
+            C.say("Sprawdzono skille i dziennik. Odswieze historie za "..math.ceil(61-(now-since)).." s.")
         end
         C.render()
         return
@@ -286,7 +286,7 @@ local function report()
     -- During cooldown mark the snapshot rather than implying it is new.
     if reportRequested and not waiting then
         if C.result.pending and tasks.refresh then
-            if not queued then C.say("Wyświetlę raport po potwierdzeniu zmian w dzienniku.") end
+            if not queued then C.say("Wyswietle raport po potwierdzeniu zmian w dzienniku.") end
             return
         end
         reportRequested=false
@@ -309,11 +309,12 @@ local function begin()
 end
 for _,event in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","QUEST_QUERY_COMPLETE","QUEST_LOG_UPDATE",
                        "QUEST_ACCEPTED","QUEST_WATCH_UPDATE","UNIT_QUEST_LOG_CHANGED","QUEST_COMPLETE","QUEST_FINISHED",
-                       "COMPANION_UPDATE","SPELLS_CHANGED","LEARNED_SPELL_IN_TAB","PLAYER_LEVEL_UP","ACTIVE_TALENT_GROUP_CHANGED"}) do
+                       "COMPANION_UPDATE","SPELLS_CHANGED","LEARNED_SPELL_IN_TAB","PLAYER_LEVEL_UP","ACTIVE_TALENT_GROUP_CHANGED",
+                       "SKILL_LINES_CHANGED","UNIT_INVENTORY_CHANGED"}) do
     frame:RegisterEvent(event)
 end
 frame:SetScript("OnEvent",function(self,event,unit)
-    if event=="UNIT_QUEST_LOG_CHANGED" and unit~="player" then return end
+    if (event=="UNIT_QUEST_LOG_CHANGED" or event=="UNIT_INVENTORY_CHANGED") and unit~="player" then return end
     if event=="PLAYER_LOGIN" or event=="PLAYER_ENTERING_WORLD" then
         if not started then begin()
         elseif event=="PLAYER_ENTERING_WORLD" and not tasks.load then defer("world",.6,C.rebuild) end
@@ -341,21 +342,21 @@ local modes={braki=1, zadania=2, lista=2, skille=3, umiejetnosci=3, trener=4, in
 SLASH_CLASSQUESTSPL1="/klasa"
 SLASH_CLASSQUESTSPL2="/cqpl"
 SlashCmdList["CLASSQUESTSPL"]=function(msg)
-    local key=string.lower(msg or ""):match("^%s*(.-)%s*$")
+    local key=string.lower(C.plain(msg or "")):match("^%s*(.-)%s*$")
     if key=="" then
         if visible() then C.window:Hide() else C.show(1) end
     elseif modes[key] then C.show(modes[key])
-    elseif key=="odswiez" or key=="odśwież" then C.refresh(true)
+    elseif key=="odswiez" then C.refresh(true)
     elseif key=="raport" then report()
     elseif key=="ikona" then
         ClassQuestsPLChar.hidden=not ClassQuestsPLChar.hidden
         if C.pin then
             if ClassQuestsPLChar.hidden then C.pin:Hide() else C.pin:Show() end
         end
-        C.say(ClassQuestsPLChar.hidden and "Ikona ukryta. Wpisz /klasa ikona, aby ją przywrócić." or "Ikona widoczna.")
+        C.say(ClassQuestsPLChar.hidden and "Ikona ukryta. Wpisz /klasa ikona, aby ja przywrocic." or "Ikona widoczna.")
     elseif key=="cisza" then
         ClassQuestsPLChar.quiet=not ClassQuestsPLChar.quiet
-        C.say(ClassQuestsPLChar.quiet and "Raport przy logowaniu wyłączony." or "Raport przy logowaniu włączony.")
+        C.say(ClassQuestsPLChar.quiet and "Raport przy logowaniu wylaczony." or "Raport przy logowaniu wlaczony.")
     else
         C.say("/klasa braki, zadania, skille, trener, inne, start, raport, odswiez, ikona, cisza")
     end

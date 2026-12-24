@@ -295,7 +295,7 @@ do
      hist[v.id]=nil
      local test=result(c,r,80,hist,{all=true})
      if v.id==4962 or v.id==4963 or v.id==7645 or v.id==7638 or v.id==7670 or v.id==8419 or v.id==8420 then
-      assert(#test.pages[1]==0 and has(test,2,v.id).status=="Etap minął",c.." "..r.." late "..v.id)
+      assert(#test.pages[1]==0 and has(test,2,v.id).status=="Etap minal",c.." "..r.." late "..v.id)
      else
       assert(#test.pages[1]==1 and test.pages[1][1].id==v.id,c.." "..r.." quest "..v.id)
      end
@@ -374,7 +374,7 @@ do
  no(C.result,1,3100)
  collapsed=true log={{"H"}}
  event("QUEST_LOG_UPDATE") advance(1)
- assert(has(C.result,1,1719).status=="Zwinięte" and not C.result.pending)
+ assert(has(C.result,1,1719).status=="Zwiniete" and not C.result.pending)
  assert(count==1)
  collapsed=false log={{"H"},{1719,1}}
  event("QUEST_LOG_UPDATE") advance(1)
@@ -495,14 +495,14 @@ do
  advance(65) assert(count==3)
  -- Book interface: no optional book is reported as a mandatory quest.
  class,race,level,known="MAGE","Human",80,{all=true,[-28271]=true,[-61305]=true,[-61721]=true,[-61024]=true,[-61316]=true}
- search("inne","KSIĘGA",5)
+ search("inne","KSIEGA",5)
  search("inne","ksiega",5)
  search("inne","Tome of Polymorph",3)
  search("inne","44709",1)
  assert(C.window.rows[1].entry.id==61305)
  for _,id in ipairs({28271,61305,61721,61024,61316}) do
   local item=has(C.result,5,id)
-  assert(item.kind=="Z księgi" and item.status=="Nieznana • opcja")
+  assert(item.kind=="Z ksiegi" and item.status=="Nieznana / opcja")
   no(C.result,1,id)
  end
  level=59
@@ -545,9 +545,9 @@ do
   local c,id,aux=unpack(p)
   local late=at(c,"Human",{[id]=true})
   no(late,1,aux)
-  assert(has(late,2,aux).status=="Etap minął")
+  assert(has(late,2,aux).status=="Etap minal")
   local active=at(c,"Human",{},{{id,1}})
-  assert(has(active,1,aux).status~="Etap minął")
+  assert(has(active,1,aux).status~="Etap minal")
   local complete=at(c,"Human",{[id]=true,[aux]=true})
   assert(has(complete,2,aux).status=="Oddane")
  end
@@ -718,7 +718,7 @@ do
  reply[1719]=true answerServer()
  assert(not C.result.pending and has(C.result,2,1719).status=="Oddane")
  setClosed(false) assert(has(C.result,2,8423).status=="Do oddania")
- setClosed(true) assert(has(C.result,2,8423).status=="Zwinięte")
+ setClosed(true) assert(has(C.result,2,8423).status=="Zwiniete")
  for i=1,5 do setClosed(false) setClosed(true) end
  advance(62) assert(count==2 and not C.result.pending)
  -- An abandoned quest, in a section that remains collapsed after removal.
@@ -855,7 +855,7 @@ do
  hidden=2
  entries={head,other}
  post("QUEST_LOG_UPDATE")
- assert(quest(1719).status=="Zwinięte" and not C.result.pending)
+ assert(quest(1719).status=="Zwiniete" and not C.result.pending)
  hidden=1
  entries={head,other,{id=40000}}
  post("QUEST_LOG_UPDATE")
@@ -896,7 +896,7 @@ do
   end
   local q,s,t=numbers(lines[#lines])
   local a,b,d=numbers(C.window.summary.text)
-  assert(q and a and q==a and s==b and t==d,lines[#lines].." ≠ "..C.window.summary.text)
+  assert(q and a and q==a and s==b and t==d,lines[#lines].." != "..C.window.summary.text)
   local nq,ns,ids=0,0,{}
   for _,row in ipairs(C.result.pages[1]) do
    if row.kind=="Quest" then nq=nq+1 else
@@ -1050,7 +1050,7 @@ do
      local t=result(c,r,20,{[id]=true},k)
      assert(has(t,2,id).detail:find("Thistle Tea",1,true))
      local sub=has(t,5,9513)
-     assert(sub.status==(k[9513] and "Znana" or "Sprawdź Cooking"))
+     assert(sub.status==(k[9513] and "Znana" or "Sprawdz Cooking"))
      assert(sub.detail:find("#"..id,1,true))
      no(t,1,9513)
      C.result=t C.select(5) C.window.search:SetText("#18160")
@@ -1228,7 +1228,7 @@ do
     find(late,2,id,pair[1]==4964 and 4964 or id==4962 and 4962 or nil)
    end
   end
-  assert(has(late,2,4964).status=="Sprawdź wariant")
+  assert(has(late,2,4964).status=="Sprawdz wariant")
   for _,path in ipairs({{4962,4964,4963,4975},{4963,4975,4962,4964}}) do
    local shard,orb,other,opposite=unpack(path)
    local active=at(35,{},{{1799,0},{shard,0}})
@@ -1286,7 +1286,7 @@ do
      find(id,id) find(inputs[i],id) find(rewards[i],id)
      if id==24915 then
       find(73313,id)
-      assert(x.detail:find("sprawdź listę wierzchowców",1,true))
+      assert(x.detail:find("sprawdz liste wierzchowcow",1,true))
       local owned=result(c,r,80,{},{all=true})
       assert(has(owned,5,id).detail:find("znany wierzchowiec",1,true))
       assert(owned.abilities==initial.abilities and owned.quests==initial.quests)
@@ -1738,7 +1738,7 @@ do
   local v=o.tracked[i]
   for _,p in ipairs(v[6]) do
    local z=entry(o,p)
-   if p>0 and z and o.tracked[p][5]=="main" and z.status~="Inna ścieżka" and entry(o,i).status~="Inna ścieżka" then
+   if p>0 and z and o.tracked[p][5]=="main" and z.status~="Inna sciezka" and entry(o,i).status~="Inna sciezka" then
     assert(link(z,i),class.." "..race.." #"..p.." missing #"..i.." "..z.detail)
     assert(link(entry(o,i),p),class.." "..race.." #"..i.." missing prev #"..p)
     distinct[p.."/"..i]=true edges=edges+1
@@ -1919,7 +1919,7 @@ do
  end
  local count=0 for _ in pairs(arcs) do count=count+1 end
  local a=result("WARRIOR","Human",30,nil,{all=true,[-2458]=true,[-20252]=true},{{1718,1}})
- for _,id in ipairs({2458,20252}) do assert(has(a,3,id).sub:find("Do oddania • The Islander  #1718",1,true)) end
+ for _,id in ipairs({2458,20252}) do assert(has(a,3,id).sub:find("Do oddania / The Islander  #1718",1,true)) end
  assert(has(a,2,1719).status=="Bez danych" and a.quests==1)
  local b=result("WARRIOR","Human",30,nil,{all=true,[-2458]=true})
  assert(not has(b,3,2458).sub:find("1718",1,true) and b.quests==0)
@@ -1991,13 +1991,13 @@ end
 -- Only the client knows the localized name. Keep the rank and numeric ID.
 do
  local info=GetSpellInfo
- local names={[5487]="Forme d'ours",[768]="Forme de félin",[339]="Sarments"}
+ local names={[5487]="Forme d'ours",[768]="Forme de f\195\169lin",[339]="Sarments"}
  GetSpellInfo=function(id)
   if names[id] then return names[id],"","icon" end
   return info(id)
  end
  local a=result("DRUID","Tauren",80,{}, {})
- for n,expected in pairs({[48562]="Forme d'ours #5487",[48574]="Forme de félin #768",[53312]="Sarments (ranga 1) #339"}) do
+ for n,expected in pairs({[48562]="Forme d'ours #5487",[48574]="Forme de f\195\169lin #768",[53312]="Sarments (ranga 1) #339"}) do
   local t=has(a,4,n)
   assert(t.sub=="Najpierw "..expected and t.detail:find(expected,1,true))
  end
@@ -2035,7 +2035,7 @@ do
         assert(lead and lead.status==stage and (not not lead.missing)==not wait,c.." "..r.." "..i.." "..stage)
         if not h then assert(x.quests==(wait and 0 or 1) and C.counts(x)=="?") end
         if not wait then assert(lead.sub:find(npc,1,true)) end
-        if n>0 and x.questRows[n] and x.questRows[n].status~="Inna ścieżka" then
+        if n>0 and x.questRows[n] and x.questRows[n].status~="Inna sciezka" then
          local target=x.questRows[n]
          assert(ref(lead.detail,n),c.." "..r.." "..i.." forward "..n)
          forward=forward+1
@@ -2185,14 +2185,14 @@ do
   pal(r,id,{[a]=true},{[b]="Do oddania"},nil,"Powtarzalne")
   pal(r,id,{},nil,{[a]=true},"Czekam na dane")
   pal(r,id,{[a]=true},nil,{[b]=true},"Czekam na dane")
-  pal(r,id,{[b]=true},nil,nil,"Etap minął")
+  pal(r,id,{[b]=true},nil,nil,"Etap minal")
   pal(r,id,{[b]=true},{[id]="W toku"},nil,"W toku")
   pal(r,id,{[id]=true,[b]=true},nil,nil,"Oddane")
  end
  pal("Human",1641,{},nil,nil,"Powtarzalne")
  pal("Human",1641,{},nil,{[1642]=true},"Czekam na dane")
- pal("Human",1641,{},{[1642]="Do oddania"},nil,"Księga użyta")
- pal("Human",1641,{[1642]=true},nil,nil,"Etap minął")
+ pal("Human",1641,{},{[1642]="Do oddania"},nil,"Ksiega uzyta")
+ pal("Human",1641,{[1642]=true},nil,nil,"Etap minal")
  pal("Dwarf",1645,{},nil,nil,"Dalszy etap")
  for _,intro in ipairs({2997,2999,3000}) do
   pal("Dwarf",1645,{},nil,{[intro]=true},"Czekam na dane")
@@ -2201,26 +2201,26 @@ do
  for _,v in ipairs({{"Orc",1463,1517,1518},{"Troll",1463,1517,1518},{"Tauren",1462,1520,1521}}) do
   local r,id,a,b=unpack(v)
   check("SHAMAN",r,id,{},{[a]="W toku"},nil,"Powtarzalne")
-  check("SHAMAN",r,id,{},{[b]="Do oddania"},nil,"Etap minął")
-  check("SHAMAN",r,id,{[b]=true},nil,nil,"Etap minął")
+  check("SHAMAN",r,id,{},{[b]="Do oddania"},nil,"Etap minal")
+  check("SHAMAN",r,id,{[b]=true},nil,nil,"Etap minal")
   check("SHAMAN",r,id,{},nil,{[b]=true},"Czekam na dane")
  end
  C.window:Show()
  local n=0
  for r in races.DEATHKNIGHT:gmatch("%S+") do
   local o=result("DEATHKNIGHT",r,58,{},{});C.result=o C.select(2)
-  C.window.search:SetText("punkty talentów")
+  C.window.search:SetText("punkty talentow")
   assert(C.total==23,r.." talent results "..C.total)
   local sum,choice=0,0
   for _,v in ipairs(o.pages[2]) do
-   local p=v.detail:match("Punkty talentów • (%d+)")
+   local p=v.detail:match("Punkty talentow / (%d+)")
    if p then
     sum=sum+tonumber(p)
     if v.title=="A Special Surprise" then choice=choice+1 end
    end
   end
   assert(sum==46 and choice==1)
-  assert(has(o,2,12687).detail:find("Punkty talentów • 2",1,true))
+  assert(has(o,2,12687).detail:find("Punkty talentow / 2",1,true))
   assert(has(o,3,48778))
   n=n+1
  end
@@ -2273,11 +2273,11 @@ do
        assert(t.status==(learned>0 and "Nowa ranga" or "Brakuje"))
        if base<cap then
         partial=partial+1
-        local range=base==learned+1 and "ranga "..base or "rangi "..(learned+1).."–"..base
+        local range=base==learned+1 and "ranga "..base or "rangi "..(learned+1).."-"..base
         assert(t.sub:find("Teraz "..range,1,true) and t.sub:find("od rangi "..(base+1),1,true))
         assert(t.detail:find("#"..req[base+1],1,true) and t.search:find("#"..req[base+1],1,true))
        else
-        ready=ready+1 assert(not t.sub:find("dodatkowy wymóg",1,true))
+        ready=ready+1 assert(not t.sub:find("dodatkowy wymog",1,true))
        end
       end
       cases=cases+1
@@ -2332,15 +2332,15 @@ do
    assert(a and b and a~=b)
    start(c,r,{a,b})
    fold(true)
-   assert(state(a)=="Zwinięte" and state(b)=="Zwinięte")
+   assert(state(a)=="Zwiniete" and state(b)=="Zwiniete")
    remove() advance(62)
    assert(requests==2 and C.result.pending)
    reply[a]=true event("QUEST_QUERY_COMPLETE")
-   assert(not C.result.pending and state(a)=="Oddane" and state(b)=="Zwinięte",c.." "..r.." "..a.." "..b)
+   assert(not C.result.pending and state(a)=="Oddane" and state(b)=="Zwiniete",c.." "..r.." "..a.." "..b)
    assert(C.result.current==1 and C.result.questRows[b].missing)
    local count=C.result.quests
    reply={[424242]=true} event("QUEST_QUERY_COMPLETE")
-   assert(state(a)=="Oddane" and state(b)=="Zwinięte" and count==C.result.quests)
+   assert(state(a)=="Oddane" and state(b)=="Zwiniete" and count==C.result.quests)
    fold(false)
    assert(state(b)=="Do oddania" and count==C.result.quests)
    remove() cmd("raport") advance(62)
@@ -2357,7 +2357,7 @@ do
    if rep then
     start(c,r,{rep},{[rep]=true,[424242]=true})
     fold(true)
-    assert(state(rep)=="Zwinięte" and C.result.current==1)
+    assert(state(rep)=="Zwiniete" and C.result.current==1)
     fold(false)
     assert(state(rep)=="Do oddania")
     jobs={} event("QUEST_LOG_UPDATE")
@@ -2375,7 +2375,7 @@ do
  remove() reply[1719]=true event("QUEST_QUERY_COMPLETE")
  assert(C.result.pending)
  advance(62) reply[1712]=true event("QUEST_QUERY_COMPLETE")
- assert(requests==3 and not C.result.pending and state(8417)=="Zwinięte")
+ assert(requests==3 and not C.result.pending and state(8417)=="Zwiniete")
  -- An untracked ID read before folding still accounts for a known slot.
  -- A quest first added under a folded header really is unseen.
  for _,mode in ipairs({"abandoned","unseen","observed"}) do
@@ -2387,7 +2387,7 @@ do
   if mode~="abandoned" then reply[1719]=true end
   event("QUEST_QUERY_COMPLETE")
   assert(not C.result.pending)
-  if mode=="observed" then assert(state(8417)=="Zwinięte")
+  if mode=="observed" then assert(state(8417)=="Zwiniete")
   else assert(not C.result.questRows[8417].active) end
   fold(false)
   assert(state(8417)=="Do oddania")
@@ -2471,7 +2471,7 @@ do
    for _,mode in ipairs({"other","class","same","reopen","before","during","swap","again"}) do
     start({{a,1},{b,1},{12,mode=="same" and 1 or 2},{9,3}})
     assert(not C.result.questRows[12] and not C.result.questRows[9])
-    assert(status(a)=="Zwinięte" and status(b)=="Zwinięte")
+    assert(status(a)=="Zwiniete" and status(b)=="Zwiniete")
     local other=mode=="other" or mode=="again"
     local gone=table.remove(entries,other and 3 or 1)[1]
     if mode=="reopen" or mode=="swap" then folded[2]=false end
@@ -2483,14 +2483,14 @@ do
     assert(requests==2 and C.result.pending)
     if mode=="during" then folded[2]=false update() end
     reply[gone]=true respond()
-    assert(not C.result.pending and status(b)=="Zwinięte",c.." "..r.." "..mode.." "..status(b))
-    assert(status(a)==(other and "Zwinięte" or "Oddane"))
+    assert(not C.result.pending and status(b)=="Zwiniete",c.." "..r.." "..mode.." "..status(b))
+    assert(status(a)==(other and "Zwiniete" or "Oddane"))
     assert(C.result.current==(other and 2 or 1))
     if mode=="again" then
      table.remove(entries,1) update() advance(62)
      assert(requests==3 and C.result.pending)
      reply[a]=true respond()
-     assert(not C.result.pending and status(b)=="Zwinięte" and C.result.current==1)
+     assert(not C.result.pending and status(b)=="Zwiniete" and C.result.current==1)
     end
     local n,q=C.result.current,C.result.quests
     folded={} update()
@@ -2561,7 +2561,7 @@ do
      local second=kind=="double" and h or a
      local tag=c.." "..r.." "..order.." "..kind
      boot(double and {first,second,b} or {first,b})
-     assert(state(b)=="Zwinięte")
+     assert(state(b)=="Zwiniete")
      if double then
       table.remove(jobs,1) update() advance(62)
       assert(C.result.pending)
@@ -2583,7 +2583,7 @@ do
      advance(62)
      assert(requests==3,tag)
      send()
-     assert(not C.result.pending and C.result.current==1 and state(b)=="Zwinięte",tag)
+     assert(not C.result.pending and C.result.current==1 and state(b)=="Zwiniete",tag)
      if kind~="other" then assert(state(a)=="Oddane",tag) end
      if kind=="double" then assert(state(h)=="Oddane",tag) end
      local misses=C.result.quests
@@ -2811,12 +2811,12 @@ do
    end
    for _,p in ipairs({2,3,4,5,6}) do
     for _,v in ipairs(o.pages[p]) do
-     for _,s in ipairs({v.title,(v.giver or ""):match("^(.-)  •  ") or ""}) do
+     for _,s in ipairs({v.title,(v.giver or ""):match("^(.-)  /  ") or ""}) do
       if s:find("'",1,true) and not keys[p.."/"..s] then
        keys[p.."/"..s]=true
        local expected=sig(p,s)
        assert(C.total>0,c.." "..r.." "..s)
-       local copy=s:gsub("'","’"):gsub(" ","\194\160")
+       local copy=s:gsub("'","\226\128\153"):gsub(" ","\194\160")
        assert(sig(p,copy)==expected,c.." "..r.." "..s)
        texts=texts+1
       end
@@ -2862,8 +2862,8 @@ do
  assert(search(2,"#2458")[1719] and C.total==1)
  assert(search(4,"#1719")[1719].entry.title=="Recklessness" and C.total==1)
  assert(search(2,"#1719")[1719].entry.title=="The Affray" and C.total==1)
- assert(sig(2,"Bath'rah")==sig(2,"Bath‘rah") and C.total==3)
- assert(sig(2,"Bath'rah")==sig(2,"Bathʼrah"))
+ assert(sig(2,"Bath'rah")==sig(2,"Bath\226\128\152rah") and C.total==3)
+ assert(sig(2,"Bath'rah")==sig(2,"Bath\202\188rah"))
  assert(sig(2,"The Affray")==sig(2," The  Affray "))
  assert(sig(2,"The Affray")==sig(2,"The\226\128\175Affray"))
  search(3,"#171") assert(C.total==0)
@@ -2875,4 +2875,138 @@ do
  assert(C.total==0)
  C.window.flag:fire("OnClick") assert(C.total==2)
  print("Quest and trainer ID collision, filtered live results OK")
+end
+
+-- Unlinked passive entries are still in the player's book. Skill and item
+-- metadata are useful only when the player learned or equipped them.
+do
+ local mode,shown,localized,subtype,rank,header
+ local expected={[107]="Block",[674]="Dual Wield",[750]="Plate Mail",[1860]="Safe Fall",
+  [2836]="Detect Traps",[3127]="Parry",[8737]="Mail",[12678]="Stance Mastery",
+  [20608]="Reincarnation",[20719]="Feline Grace",[49410]="Forceful Deflection",
+  [59879]="Blood Plague",[59921]="Frost Fever",[61455]="Runic Focus",[62600]="Savage Defense"}
+ local function link(i,kind)
+  assert(i>0 and i<=3 and kind=="spell")
+  if mode=="partial" then return nil end
+  if i==1 then return "|Hspell:6603|h[Attack]|h" end
+  if i==2 then return nil,"|Htrade:123|h" end
+  if mode=="other" or mode=="active" then return "|Hspell:123456|h" end
+  if mode=="zero" then return "|Hspell:0|h" end
+  if mode=="direct" then return "|Hspell:750|h" end
+ end
+ local function slot(i,kind)
+  assert(i>0 and i<=3 and kind=="spell")
+  if i==1 then return "Attack" end
+  if i==2 then return (GetSpellLink and mode~="partial") and "Plate Armor" or "Alchemy" end -- trade data is not a class passive
+  return shown,"Passive"
+ end
+ local function isKnown(i) return known[i] or false end
+ function IsPassiveSpell(i,kind) return i==3 and mode~="active" end
+ function GetNumSpellTabs() return 2 end
+ function GetSpellTabInfo(i)
+  if i==1 then return "General","icon",0,3 end
+  return "Arms","icon",3,0
+ end
+ function GetSpellInfo(i)
+  if localized and i==750 then return localized end
+  return expected[i]
+ end
+ function GetNumSkillLines() return 1 end
+ function GetSkillLineInfo() return "Plate Armor",header,nil,rank end
+ function GetInventoryItemLink(unit,i)
+  assert(unit=="player")
+  if i==5 and subtype then return "item:123" end
+ end
+ function GetItemInfo(link)
+  assert(link=="item:123")
+  return "Plate Armor","item:123",2,40,40,"Armor",subtype
+ end
+ function GetNumCompanions() return 0 end
+ function GetNumQuestLogEntries() return 0,0 end
+ function QueryQuestsCompleted() end
+ function GetQuestsCompleted() return {[424242]=true} end
+ GetSpellLink,GetSpellName,IsSpellKnown=link,slot,isKnown
+ driver=nil ClassQuestsPLChar={quiet=true}
+ class,race,level,known,log="WARRIOR","Human",80,{},{}
+ for _,f in ipairs(files) do dofile(f) end
+ local C=ClassQuestsPL
+ local function audit() return C.audit({},{},{}) end
+ local function plate(status,src)
+  local o=audit()
+  local v=has(o,4,750)
+  assert(v.status==status and (not not row(o,1,750))==(status=="Brakuje"),v.status)
+  if src then assert(v.detail:find(src,1,true)) end
+  return o
+ end
+ local absent=plate("Brakuje")
+ shown="Plate Armor"
+ local present=plate("Znana","ksiega zaklec")
+ assert(present.atTrainer==absent.atTrainer-1 and present.abilities==absent.abilities-1)
+ mode="partial"
+ local pending=plate("Znana")
+ assert(not pending.haveSpells and has(pending,4,3127).status=="Nieznany")
+ shown=nil plate("Nieznany")
+ mode="other" shown="plate mail" plate("Znana")
+ mode="active" plate("Brakuje")
+ mode="direct" shown=nil plate("Znana")
+ mode="zero" localized="Plattenpanzer" shown=localized plate("Znana")
+ localized=nil shown="  PLATE  Armour " plate("Znana")
+ GetSpellLink=nil IsSpellKnown=nil plate("Znana")
+ GetSpellBookItemName,GetSpellName=slot,nil plate("Znana")
+ GetSpellBookItemName,GetSpellName,GetSpellLink,IsSpellKnown=nil,slot,link,isKnown
+ mode=nil shown="Mail Armor" plate("Brakuje")
+ shown="Plate Armor Specialization" plate("Brakuje")
+ shown=nil rank=0 plate("Brakuje")
+ rank=1 header=1 plate("Brakuje")
+ header=nil plate("Znana","lista umiejetnosci")
+ rank=nil subtype="Mail" plate("Brakuje")
+ subtype="Plate" plate("Znana","zalozony pancerz")
+ subtype=nil level=39 plate("Od poz. 40")
+ level=40 plate("Brakuje")
+ local n,seen=0,{}
+ for c,rs in pairs(races) do
+  for r in rs:gmatch("%S+") do
+   class,race,level,shown=c,r,80,nil
+   local base=audit()
+   for _,p in ipairs({4,6}) do
+    for _,v in ipairs(base.pages[p]) do
+     local id=v.id
+     if expected[id] then
+      shown=id==750 and "Plate Armor" or id==8737 and "Mail Armor" or expected[id]
+      local o=audit()
+      assert(has(o,p,id).status=="Znana",c.." "..r.." "..id)
+      no(o,1,id)
+      assert(v.missing and o.abilities==base.abilities-1)
+      seen[id]=true n=n+1
+     end
+    end
+   end
+  end
+ end
+ for id in pairs(expected) do assert(seen[id],id) end
+ class,race,level,shown="WARRIOR","Human",80,nil
+ local pl="\197\188\197\186\196\135\196\133\197\130\195\179\196\153\197\132\197\155"
+ local up="\197\187\197\185\196\134\196\132\197\129\195\147\196\152\197\131\197\154"
+ assert(C.plain(pl..up)=="zzcaloensZZCALOENS")
+ function UnitName() return up end
+ localized=pl
+ event("PLAYER_LOGIN") advance(1.6) event("QUEST_QUERY_COMPLETE") cmd("trener")
+ assert(C.window.person:GetText():find("ZZCALOENS",1,true))
+ C.window.search:SetText("Plate Armor")
+ assert(C.total==1 and C.window.rows[1].entry.title=="zzcaloens")
+ C.window.search:SetText("#750")
+ C.window.flag:fire("OnClick")
+ assert(C.total==1)
+ shown="Plate Mail" event("SPELLS_CHANGED") advance(1) assert(C.total==0)
+ shown=nil event("SPELLS_CHANGED") advance(1) assert(C.total==1)
+ rank=1 event("SKILL_LINES_CHANGED") advance(1) assert(C.total==0)
+ rank=nil event("SKILL_LINES_CHANGED") advance(1) assert(C.total==1)
+ subtype="Plate" event("UNIT_INVENTORY_CHANGED","party1") advance(1) assert(C.total==1)
+ event("UNIT_INVENTORY_CHANGED","player") advance(1) assert(C.total==0)
+ C.window.flag:fire("OnClick") assert(C.total==1)
+ lines={} C.window.rows[1]:fire("OnClick")
+ assert(table.concat(lines,"\n"):find("zalozony pancerz",1,true))
+ assert(not table.concat(lines,"\n"):find("[\128-\255]"))
+ cmd("umiej\196\153tno\197\155ci") assert(C.page==3)
+ print("Passive spell IDs, class/race rows, gear and skill updates, Polish folding OK",15,n)
 end

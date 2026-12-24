@@ -1,414 +1,425 @@
-KSIĘGA KLASOWA   /   ClassQuestsPL 1.2.25
-World of Warcraft • Wrath of the Lich King 3.3.5a • build 12340
+KSIEGA KLASOWA   /   ClassQuestsPL 1.2.26
+World of Warcraft / Wrath of the Lich King 3.3.5a / build 12340
 
 INSTALACJA
 
-1. Zamknij grę. Wypakuj folder ClassQuestsPL do Interface/AddOns w katalogu WoW.
-2. Sprawdź, czy istnieje plik
+1. Zamknij gre. Wypakuj folder ClassQuestsPL do Interface/AddOns w katalogu WoW.
+2. Sprawdz, czy istnieje plik
    Interface/AddOns/ClassQuestsPL/ClassQuestsPL.toc
-   Nazwa katalogu ClassQuestsPL powinna występować w tej ścieżce tylko raz.
-3. Uruchom grę i na ekranie wyboru postaci zaznacz ClassQuestsPL w AddOns.
-4. Po zalogowaniu kliknij książkę przy minimapie albo wpisz /klasa.
+   Nazwa katalogu ClassQuestsPL powinna wystepowac w tej sciezce tylko raz.
+3. Uruchom gre i na ekranie wyboru postaci zaznacz ClassQuestsPL w AddOns.
+4. Po zalogowaniu kliknij ksiazke przy minimapie albo wpisz /klasa.
 
-Przy aktualizacji zastąp stary folder ClassQuestsPL nowym. Możesz wyłączyć
-poprzedni WarriorQuestsPL. Nowy dodatek działa samodzielnie.
-Każdą postać sprawdza osobno. Język okna to polski. Nazwy questów i NPC są
-po angielsku. Nazwy zaklęć pochodzą z klienta gry, a zapasowe nazwy z bazy.
+Przy aktualizacji zastap stary folder ClassQuestsPL nowym. Mozesz wylaczyc
+poprzedni WarriorQuestsPL. Nowy dodatek dziala samodzielnie.
+Kazda postac sprawdza osobno. Jezyk okna to polski. Nazwy questow i NPC sa
+po angielsku. Nazwy zaklec pochodza z klienta gry, a zapasowe nazwy z bazy.
 
-Po awansie lista odświeża się automatycznie. Jeśli klient przez chwilę
+Po awansie lista odswieza sie automatycznie. Jesli klient przez chwile
 zwraca poprzedni poziom, dodatek korzysta z poziomu podanego w komunikacie
-o awansie. Nie trzeba ponownie otwierać okna.
+o awansie. Nie trzeba ponownie otwierac okna.
 
-PIERWSZE UŻYCIE
+PIERWSZE UZYCIE
 
-Po zalogowaniu dostaniesz na czacie krótki raport. W oknie i na czacie
-„Zadania” oznaczają liczbę zaległych questów. „Skille” obejmują wszystkie
-brakujące umiejętności i ulepszenia z głównej listy. Każda zdolność liczy
-się raz, nawet gdy brakuje kilku rang. Liczba w nawiasie pokazuje, ile
-z tych zdolności znajdziesz także w zakładce „Trener”. Jeśli brakuje tylko
-Intercept, zobaczysz „Skille 1 (w tym u trenera 1)”.
+Po zalogowaniu dostaniesz na czacie krotki raport. W oknie i na czacie
+"Zadania" oznaczaja liczbe zaleglych questow. "Skille" obejmuja wszystkie
+brakujace umiejetnosci i ulepszenia z glownej listy. Kazda zdolnosc liczy
+sie raz, nawet gdy brakuje kilku rang. Liczba w nawiasie pokazuje, ile
+z tych zdolnosci znajdziesz takze w zakladce "Trener". Jesli brakuje tylko
+Intercept, zobaczysz "Skille 1 (w tym u trenera 1)".
 
-Zadanie i jego nagroda są sprawdzane niezależnie. Można znać czar i nie
-mieć wpisu o queście. Liczniki w nagłówku dotyczą całej postaci. Licznik
-na dole okna dotyczy wyników bieżącego wyszukiwania i filtra.
+Zadanie i jego nagroda sa sprawdzane niezaleznie. Mozna znac czar i nie
+miec wpisu o quescie. Liczniki w naglowku dotycza calej postaci. Licznik
+na dole okna dotyczy wynikow biezacego wyszukiwania i filtra.
 
-Na przykład na wojowniku wpisz /klasa skille i wyszukaj Intercept. Następnie
-w /klasa zadania wpisz 1719, żeby zobaczyć stan zadania The Affray.
-Możesz też wpisać #1719. Numer dopasowuje dokładne ID w wybranej zakładce.
-W „Z questów” wyszukaj #1719, aby znaleźć Berserker Stance i Intercept.
-W „Zadaniach” wpisz ID przyznawanej umiejętności, np. #2458 dla Berserker
-Stance. Zobaczysz The Affray. W „Trenerze” #1719 oznacza Recklessness.
-Przy wklejaniu nazw możesz używać prostych i typograficznych apostrofów
+Na przyklad na wojowniku wpisz /klasa skille i wyszukaj Intercept. Nastepnie
+w /klasa zadania wpisz 1719, zeby zobaczyc stan zadania The Affray.
+Mozesz tez wpisac #1719. Numer dopasowuje dokladne ID w wybranej zakladce.
+W "Z questow" wyszukaj #1719, aby znalezc Berserker Stance i Intercept.
+W "Zadaniach" wpisz ID przyznawanej umiejetnosci, np. #2458 dla Berserker
+Stance. Zobaczysz The Affray. W "Trenerze" #1719 oznacza Recklessness.
+Przy wklejaniu nazw mozesz uzywac prostych i typograficznych apostrofow
 oraz twardych spacji.
-W widoku „Trener” numer dowolnej rangi odnajdzie całą umiejętność.
-Wyszukiwarka przyjmuje fragment nazwy NPC lub tekst bez polskich znaków.
-W zakładce „Z questów” wyszukasz zarówno zleceniodawcę bieżącego etapu,
-jak i zleceniodawcę zadania dającego umiejętność. Na wojowniku wpisz
+W widoku "Trener" numer dowolnej rangi odnajdzie cala umiejetnosc.
+Wyszukiwarka przyjmuje fragment nazwy NPC lub tekst bez polskich znakow.
+W zakladce "Z questow" wyszukasz zarowno zleceniodawce biezacego etapu,
+jak i zleceniodawce zadania dajacego umiejetnosc. Na wojowniku wpisz
 /klasa skille i wyszukaj Klannoc. Zobaczysz Berserker Stance i Intercept.
-Przewijaj listę kółkiem lub użyj przycisków < i >.
-Wskaż wiersz kursorem, żeby zobaczyć szczegóły.
-Kliknięcie wypisuje je tylko w twoim oknie czatu. Okno można przesuwać.
-Przycisk „Cała lista” przełącza widok na „Tylko braki” i odwrotnie.
-Na pełnej liście zadań zobaczysz również aktywne questy powtarzalne.
-Filtr „Tylko braki” je pomija.
+Przewijaj liste kolkiem lub uzyj przyciskow < i >.
+Wskaz wiersz kursorem, zeby zobaczyc szczegoly.
+Klikniecie wypisuje je tylko w twoim oknie czatu. Okno mozna przesuwac.
+Przycisk "Cala lista" przelacza widok na "Tylko braki" i odwrotnie.
+Na pelnej liscie zadan zobaczysz rowniez aktywne questy powtarzalne.
+Filtr "Tylko braki" je pomija.
 
 WIDOKI I KOMENDY
 
-/klasa             Otwórz lub zamknij okno. Działa też /cqpl.
-/klasa braki       Zadania i umiejętności dla twojego poziomu.
-/klasa zadania     Wybrana ścieżka, w tym oddane i przyszłe zadania.
-/klasa skille      Tylko umiejętności powiązane z zadaniami.
-/klasa trener      Umiejętności i rangi z oferty trenerów klasowych i portali.
-/klasa inne        Warianty, serie wspólne, powtarzalne, archiwalne i księgi.
-/klasa start       Podstawowe zdolności klasy przy tworzeniu postaci.
-/klasa raport      Podsumowanie na własnym czacie.
-/klasa odswiez     Sprawdź skille i dziennik, poproś o aktualną historię.
-/klasa ikona       Pokaż lub ukryj książkę przy minimapie. Można ją przeciągać.
-/klasa cisza       Wyłącz lub włącz raport przy logowaniu na tej postaci.
+/klasa             Otworz lub zamknij okno. Dziala tez /cqpl.
+/klasa braki       Zadania i umiejetnosci dla twojego poziomu.
+/klasa zadania     Wybrana sciezka, w tym oddane i przyszle zadania.
+/klasa skille      Tylko umiejetnosci powiazane z zadaniami.
+/klasa trener      Umiejetnosci i rangi z oferty trenerow klasowych i portali.
+/klasa inne        Warianty, serie wspolne, powtarzalne, archiwalne i ksiegi.
+/klasa start       Podstawowe zdolnosci klasy przy tworzeniu postaci.
+/klasa raport      Podsumowanie na wlasnym czacie.
+/klasa odswiez     Sprawdz skille i dziennik, popros o aktualna historie.
+/klasa ikona       Pokaz lub ukryj ksiazke przy minimapie. Mozna ja przeciagac.
+/klasa cisza       Wylacz lub wlacz raport przy logowaniu na tej postaci.
 
-JAK INTERPRETOWAĆ WYNIK
+JAK INTERPRETOWAC WYNIK
 
-• „Oddane” oznacza potwierdzenie serwera w historii ukończonych zadań.
-• „W toku” i „Do oddania” dotyczą wpisów odczytanych z dziennika. Zadanie
-  z wykonanymi celami zostaje na liście do oddania również wtedy, gdy serwer
-  nie przesłał historii. „Zwinięte” oznacza, że zadanie było wcześniej widoczne.
-  Dodatek sprawdza, czy ze zwiniętego działu ubyło zadanie, także przy
-  jednoczesnym przyjęciu innego w widocznym dziale. Klient nie podaje
-  identyfikatorów ukrytych wpisów. Rozwiń działy, żeby sprawdzić ich stan.
-  Jeśli dodatek znał wszystkie ukryte wpisy, a historia potwierdza każde
-  oddanie, pozostałe wpisy zachowują oznaczenie „Zwinięte”. Przy kilku
-  zwiniętych działach dodatek uwzględnia także wcześniej widziane zadania
-  spoza klasy. Nie dolicza ich do zadań klasowych. Jeśli historia potwierdza
-  więcej oddanych zadań, niż ubyło z dziennika, dodatek czeka na kolejny
-  odczyt. W tym czasie możesz rozwinąć dział, żeby od razu zobaczyć wpisy.
-  Po porzuceniu albo zamianie zadań sama liczba ukrytych wpisów może nie
-  wystarczyć do ustalenia, które pozostały. Rozwiń dział, aby je sprawdzić.
-• „Czekam na dane” pojawia się po zniknięciu zadania z dziennika. Po odpowiedzi
-  serwera dodatek rozróżni oddanie od porzucenia. Wcześniej pomija ten wpis
-  w „Brakach”. W razie braku odpowiedzi zachowuje ostatnią dostępną historię.
-  Jeśli automatyczny odczyt pomija wcześniej potwierdzone jednorazowe zadanie
-  główne lub wprowadzenie, dodatek zachowuje poprzednią historię. Po resecie
-  zadań na serwerze użyj „Odśwież”, gdy nie ma już zmian oczekujących na
-  potwierdzenie. Przy całkowitym wyzerowaniu historii wpisz /reload.
-• „Bez danych” oznacza, że brakuje historii z serwera. Dodatek może wskazać
-  wcześniejszy etap widoczny w dzienniku. Dalsze etapy bez potwierdzenia
-  nie powiększą wtedy licznika. Po otrzymaniu historii lista się odświeży.
-• „Brak wpisu” oznacza brak potwierdzenia oddania. Część wprowadzeń można
-  ominąć. Dostępność u NPC zależy też od wymagań, reputacji i fazy świata.
-• „Dalszy etap” wskazuje znane wcześniejsze kroki. Przy rozgałęzieniach
-  podpowiedź wskazuje jeden z nich. Licznik zadań obejmuje również dalsze etapy.
-  Dodatek podpowiada też 12 wcześniejszych zadań spoza ścieżek klasowych.
-  Ich wykonanie nie zwiększa licznika ukończonych zadań klasowych.
-• „Etap minął” dotyczy zadania pomocniczego dostępnego w trakcie innego
-  questa lub wyboru, po którym postać przeszła już do następnego etapu.
-  Dodatek pomija taki wpis w „Brakach”.
-  U wojownika najedź na Cyclonian (#1712), aby znaleźć wskazówkę do
-  Essence of the Exile (#1714). Zadania powtarzalne są w „Pozostałych”.
-  U paladyna sprawdź tam też księgę (#1641 albo #1645) i odzyskiwanie
-  Symbol of Life (#1789 albo #1790). „Księga użyta” oznacza, że zadanie
-  z księgi #1642 jest już w dzienniku. Zapasowy Symbol of Life możesz
-  dostać tylko na określonym etapie, gdy przedmiotu nie masz w torbach
+- "Oddane" oznacza potwierdzenie serwera w historii ukonczonych zadan.
+- "W toku" i "Do oddania" dotycza wpisow odczytanych z dziennika. Zadanie
+  z wykonanymi celami zostaje na liscie do oddania rowniez wtedy, gdy serwer
+  nie przeslal historii. "Zwiniete" oznacza, ze zadanie bylo wczesniej widoczne.
+  Dodatek sprawdza, czy ze zwinietego dzialu ubylo zadanie, takze przy
+  jednoczesnym przyjeciu innego w widocznym dziale. Klient nie podaje
+  identyfikatorow ukrytych wpisow. Rozwin dzialy, zeby sprawdzic ich stan.
+  Jesli dodatek znal wszystkie ukryte wpisy, a historia potwierdza kazde
+  oddanie, pozostale wpisy zachowuja oznaczenie "Zwiniete". Przy kilku
+  zwinietych dzialach dodatek uwzglednia takze wczesniej widziane zadania
+  spoza klasy. Nie dolicza ich do zadan klasowych. Jesli historia potwierdza
+  wiecej oddanych zadan, niz ubylo z dziennika, dodatek czeka na kolejny
+  odczyt. W tym czasie mozesz rozwinac dzial, zeby od razu zobaczyc wpisy.
+  Po porzuceniu albo zamianie zadan sama liczba ukrytych wpisow moze nie
+  wystarczyc do ustalenia, ktore pozostaly. Rozwin dzial, aby je sprawdzic.
+- "Czekam na dane" pojawia sie po zniknieciu zadania z dziennika. Po odpowiedzi
+  serwera dodatek rozrozni oddanie od porzucenia. Wczesniej pomija ten wpis
+  w "Brakach". W razie braku odpowiedzi zachowuje ostatnia dostepna historie.
+  Jesli automatyczny odczyt pomija wczesniej potwierdzone jednorazowe zadanie
+  glowne lub wprowadzenie, dodatek zachowuje poprzednia historie. Po resecie
+  zadan na serwerze uzyj "Odswiez", gdy nie ma juz zmian oczekujacych na
+  potwierdzenie. Przy calkowitym wyzerowaniu historii wpisz /reload.
+- "Bez danych" oznacza, ze brakuje historii z serwera. Dodatek moze wskazac
+  wczesniejszy etap widoczny w dzienniku. Dalsze etapy bez potwierdzenia
+  nie powieksza wtedy licznika. Po otrzymaniu historii lista sie odswiezy.
+- "Brak wpisu" oznacza brak potwierdzenia oddania. Czesc wprowadzen mozna
+  ominac. Dostepnosc u NPC zalezy tez od wymagan, reputacji i fazy swiata.
+- "Dalszy etap" wskazuje znane wczesniejsze kroki. Przy rozgalezieniach
+  podpowiedz wskazuje jeden z nich. Licznik zadan obejmuje rowniez dalsze etapy.
+  Dodatek podpowiada tez 12 wczesniejszych zadan spoza sciezek klasowych.
+  Ich wykonanie nie zwieksza licznika ukonczonych zadan klasowych.
+- "Etap minal" dotyczy zadania pomocniczego dostepnego w trakcie innego
+  questa lub wyboru, po ktorym postac przeszla juz do nastepnego etapu.
+  Dodatek pomija taki wpis w "Brakach".
+  U wojownika najedz na Cyclonian (#1712), aby znalezc wskazowke do
+  Essence of the Exile (#1714). Zadania powtarzalne sa w "Pozostalych".
+  U paladyna sprawdz tam tez ksiege (#1641 albo #1645) i odzyskiwanie
+  Symbol of Life (#1789 albo #1790). "Ksiega uzyta" oznacza, ze zadanie
+  z ksiegi #1642 jest juz w dzienniku. Zapasowy Symbol of Life mozesz
+  dostac tylko na okreslonym etapie, gdy przedmiotu nie masz w torbach
   ani banku. Dodatek opisuje ten warunek, sam nie sprawdza przedmiotu.
-• „Brakuje” dotyczy konkretnego czaru. Wyższa wykryta ranga wystarcza do
-  potwierdzenia niższej. Ranga 0 oznacza, że nie wykryto podstawowego czaru.
-• „Nieznany” oznacza, że dodatek nie zdołał potwierdzić stanu umiejętności.
-  Jeśli w księdze widać już miejsca na czary, ale dodatek nie odczytał żadnego
-  ID zaklęcia lub cała zajęta zakładka jest nieczytelna, licznik umiejętności
-  pokazuje „?”. Potwierdzone czary nadal widać jako znane. Dodatek ponawia
-  sprawdzenie po aktualizacji księgi. Możesz też użyć przycisku „Odśwież”.
-  U druida od poziomu 70 znak „?” może dotyczyć również liczby zadań, gdy
-  do ustalenia dostępności serii Swift Flight Form brakuje danych o Riding 300.
-  Po wczytaniu księgi sprawdź licznik w oknie lub wpisz /klasa raport.
-• „Nowa ranga” oznacza, że znasz niższą. Najedź na wiersz, aby sprawdzić,
-  od jakiej rangi zacząć. Widać też rangi powiązane z wykrytymi talentami.
-  Jeśli z questa znasz już wyższą rangę, dodatek oddzielnie podaje rangę
-  znaną i dostępną u trenera. „Brak podstawy” oznacza, że serwer potwierdził
-  oddanie questa, ale dodatek nie wykrył wymaganej umiejętności.
-  Na poziomie 70 druid z Riding 300 może zdobyć Swift Flight Form z zadania
-  Vanquish the Raven God (#11001). Trener oferuje tę rangę od poziomu 71.
-  Jeśli brakuje obu form lotu, w „Brakach” zobaczysz jeden wpis. Wyszukasz
-  go po #33943 lub #40120. Szczegóły podają dostępne źródła obu rang.
-• „Warunek nauki” wskazuje inną wymaganą zdolność. Najedź kursorem, aby
-  sprawdzić wymagania dla kolejnych rang. Wpisy trenera opisują jego ofertę.
-  Dodatek nie ustala, czy wystarczy ci pieniędzy na naukę.
-  Jeśli warunek dotyczy dopiero dalszej rangi, zobaczysz, które rangi
-  możesz poznać teraz. Na przykład druid na poziomie 18 znający Entangling
-  Roots rangi 1 może nauczyć się Nature's Grasp rangi 1. Do drugiej rangi
+- "Brakuje" dotyczy konkretnego czaru. Wyzsza wykryta ranga wystarcza do
+  potwierdzenia nizszej. Ranga 0 oznacza, ze nie wykryto podstawowego czaru.
+- W /klasa trener wyszukaj #750 lub Plate Armor na wojowniku albo
+  paladynie. U lowcy i szamana sprawdz #8737 lub Mail Armor. Uzyj widoku
+  "Cala lista". Znana zdolnosc znika z widoku "Tylko braki".
+- Gdy brakuje ID, dodatek porownuje dokladne nazwy 15 pasywnych zdolnosci
+  w ksiedze postaci. Dla Plate Mail i Mail sprawdza tez widoczne wyuczone
+  umiejetnosci i typ zalozonego pancerza. Najedz na wpis, aby sprawdzic,
+  z ktorego z tych zrodel pochodzi dodatkowe potwierdzenie.
+  Sam poziom ani nazwa przedmiotu w torbie nie wystarczaja.
+- "Nieznany" oznacza, ze dodatek nie zdolal potwierdzic stanu umiejetnosci.
+  Jesli w ksiedze widac juz miejsca na czary, ale dodatek nie odczytal zadnego
+  ID zaklecia lub cala zajeta zakladka jest nieczytelna, licznik umiejetnosci
+  pokazuje "?". Potwierdzone czary nadal widac jako znane. Dodatek ponawia
+  sprawdzenie po aktualizacji ksiegi. Mozesz tez uzyc przycisku "Odswiez".
+  U druida od poziomu 70 znak "?" moze dotyczyc rowniez liczby zadan, gdy
+  do ustalenia dostepnosci serii Swift Flight Form brakuje danych o Riding 300.
+  Po wczytaniu ksiegi sprawdz licznik w oknie lub wpisz /klasa raport.
+- "Nowa ranga" oznacza, ze znasz nizsza. Najedz na wiersz, aby sprawdzic,
+  od jakiej rangi zaczac. Widac tez rangi powiazane z wykrytymi talentami.
+  Jesli z questa znasz juz wyzsza range, dodatek oddzielnie podaje range
+  znana i dostepna u trenera. "Brak podstawy" oznacza, ze serwer potwierdzil
+  oddanie questa, ale dodatek nie wykryl wymaganej umiejetnosci.
+  Na poziomie 70 druid z Riding 300 moze zdobyc Swift Flight Form z zadania
+  Vanquish the Raven God (#11001). Trener oferuje te range od poziomu 71.
+  Jesli brakuje obu form lotu, w "Brakach" zobaczysz jeden wpis. Wyszukasz
+  go po #33943 lub #40120. Szczegoly podaja dostepne zrodla obu rang.
+- "Warunek nauki" wskazuje inna wymagana zdolnosc. Najedz kursorem, aby
+  sprawdzic wymagania dla kolejnych rang. Wpisy trenera opisuja jego oferte.
+  Dodatek nie ustala, czy wystarczy ci pieniedzy na nauke.
+  Jesli warunek dotyczy dopiero dalszej rangi, zobaczysz, ktore rangi
+  mozesz poznac teraz. Na przyklad druid na poziomie 18 znajacy Entangling
+  Roots rangi 1 moze nauczyc sie Nature's Grasp rangi 1. Do drugiej rangi
   potrzebuje Entangling Roots rangi 2. Ta sama zasada dotyczy Greater
   Blessing of Might i Greater Blessing of Wisdom u paladyna.
-  Na druidzie sprawdź np. Swipe (Bear) #779 lub Rake #1822 w /klasa trener.
-  Jeśli nie znasz wymaganej formy, zobaczysz wskazówkę „Najpierw Bear Form”
-  albo „Najpierw Cat Form”. Do nauki wystarczy znajomość formy. Nie musisz
-  jej włączać. W przypadku Bear Form szczegóły podpowiedzą, od jakiego
-  zadania zacząć. Znajomość Dire Bear Form wystarcza do potwierdzenia
-  podstawowej formy. Po jej nauce znika wskazówka o wymaganej formie.
-  Nienauczone zdolności pozostają na liście braków.
-• „Riding” oznacza dodatkowy wymóg jeździectwa. „Inna ścieżka” to wariant
-  poza proponowaną trasą. Przy wyborze ścieżki dodatek uwzględnia dziennik
-  i zgodne z postacią wpisy historii. Jeśli rozpoczęto kilka serii, w historii
-  pierwszeństwo ma oddanie zadania uczącego umiejętności, potem liczba
-  oddanych etapów i domyślna ścieżka rasy. Dodatek sprawdza osobno, czy
-  postać zna dany czar. Zadania poprzedniej frakcji mogą być widoczne
-  w „Pozostałych”. Przy wyborze odłamka u warlocka wystarczy jeden
-  wariant. Dodatek dobiera do niego właściwy finał.
-• Znak zapytania oznacza brak wiarygodnych danych. Jeśli serwer nie odpowiada,
-  odczekaj minutę i użyj „Odśwież”. Dodatek ogranicza zapytania o historię do
-  jednego na 61 sekund. Przy otwartym oknie po upływie limitu ponawia
-  nieudane zapytanie jeden raz. Po usunięciu zadania prosi o aktualizację.
-• /klasa raport czeka na wynik trwającego zapytania. Jeśli po oddaniu lub
-  porzuceniu zadania trzeba zaczekać na odświeżenie historii, dodatek
-  wyświetli raport po potwierdzeniu zmiany. Wystarczy wpisać komendę raz.
-  „Ostatni odczyt” oznacza raport na podstawie historii z pamięci. Przy
-  braku odpowiedzi serwera zobaczysz informację o braku danych lub użyciu
+  Na druidzie sprawdz np. Swipe (Bear) #779 lub Rake #1822 w /klasa trener.
+  Jesli nie znasz wymaganej formy, zobaczysz wskazowke "Najpierw Bear Form"
+  albo "Najpierw Cat Form". Do nauki wystarczy znajomosc formy. Nie musisz
+  jej wlaczac. W przypadku Bear Form szczegoly podpowiedza, od jakiego
+  zadania zaczac. Znajomosc Dire Bear Form wystarcza do potwierdzenia
+  podstawowej formy. Po jej nauce znika wskazowka o wymaganej formie.
+  Nienauczone zdolnosci pozostaja na liscie brakow.
+- "Riding" oznacza dodatkowy wymog jezdziectwa. "Inna sciezka" to wariant
+  poza proponowana trasa. Przy wyborze sciezki dodatek uwzglednia dziennik
+  i zgodne z postacia wpisy historii. Jesli rozpoczeto kilka serii, w historii
+  pierwszenstwo ma oddanie zadania uczacego umiejetnosci, potem liczba
+  oddanych etapow i domyslna sciezka rasy. Dodatek sprawdza osobno, czy
+  postac zna dany czar. Zadania poprzedniej frakcji moga byc widoczne
+  w "Pozostalych". Przy wyborze odlamka u warlocka wystarczy jeden
+  wariant. Dodatek dobiera do niego wlasciwy final.
+- Znak zapytania oznacza brak wiarygodnych danych. Jesli serwer nie odpowiada,
+  odczekaj minute i uzyj "Odswiez". Dodatek ogranicza zapytania o historie do
+  jednego na 61 sekund. Przy otwartym oknie po uplywie limitu ponawia
+  nieudane zapytanie jeden raz. Po usunieciu zadania prosi o aktualizacje.
+- /klasa raport czeka na wynik trwajacego zapytania. Jesli po oddaniu lub
+  porzuceniu zadania trzeba zaczekac na odswiezenie historii, dodatek
+  wyswietli raport po potwierdzeniu zmiany. Wystarczy wpisac komende raz.
+  "Ostatni odczyt" oznacza raport na podstawie historii z pamieci. Przy
+  braku odpowiedzi serwera zobaczysz informacje o braku danych lub uzyciu
   poprzedniej historii.
 
 ZAKRES
 
-Wszystkie 10 klas WotLK. Dodatek wykrywa klasę, rasę, frakcję i poziom.
-Baza zawiera 1015 różnych ID zadań. Zadania wspólne występują w kilku klasach,
-co daje 1452 wpisy łącznie. Są wśród nich warianty, pozycje archiwalne
-i zadania dodatkowe. Baza obejmuje też 36 umiejętności
-powiązanych z zadaniami, 39 wpisów startowych i 2022 pozycje u trenerów
-z uwzględnieniem rang oraz klas. „Braki” pomijają nieaktywne wprowadzenia,
+Wszystkie 10 klas WotLK. Dodatek wykrywa klase, rase, frakcje i poziom.
+Baza zawiera 1015 roznych ID zadan. Zadania wspolne wystepuja w kilku klasach,
+co daje 1452 wpisy lacznie. Sa wsrod nich warianty, pozycje archiwalne
+i zadania dodatkowe. Baza obejmuje tez 36 umiejetnosci
+powiazanych z zadaniami, 39 wpisow startowych i 2022 pozycje u trenerow
+z uwzglednieniem rang oraz klas. "Braki" pomijaja nieaktywne wprowadzenia,
 archiwalne wpisy, niewybrane warianty, zadania powtarzalne i dodatkowe.
-Nazwy części zaklęć zależą od rangi lub frakcji. Lista trenera nie obejmuje
-profesji, umiejętności broni u weapon masterów, osobnych ksiąg ani czarów
-petów. „Startowe” obejmują wybrane zdolności klasowe, bez rasowych i ogólnych.
-Dodatek nie sprawdza wszystkich talentów, zawartości toreb ani fazy świata.
+Nazwy czesci zaklec zaleza od rangi lub frakcji. Lista trenera nie obejmuje
+profesji, umiejetnosci broni u weapon masterow, osobnych ksiag ani czarow
+petow. "Startowe" obejmuja wybrane zdolnosci klasowe, bez rasowych i ogolnych.
+Dodatek nie sprawdza wszystkich talentow, zawartosci toreb ani fazy swiata.
 
-Na rycerzu śmierci wpisz /klasa zadania i wyszukaj „punkty talentów”.
-Każda rasa ma 23 zadania z tą nagrodą. Łącznie dają 46 punktów według
-danych AzerothCore. A Special Surprise ma 10 wariantów, z których postać
-wykonuje jeden. Wskazówki dotyczą nagrody za zadanie, niezależnie od
-liczby punktów już wydanych lub przyznanych automatycznie przez serwer.
+Na rycerzu smierci wpisz /klasa zadania i wyszukaj "punkty talentow".
+Kazda rasa ma 23 zadania z ta nagroda. Lacznie daja 46 punktow wedlug
+danych AzerothCore. A Special Surprise ma 10 wariantow, z ktorych postac
+wykonuje jeden. Wskazowki dotycza nagrody za zadanie, niezaleznie od
+liczby punktow juz wydanych lub przyznanych automatycznie przez serwer.
 
-W /klasa inne wyszukaj „wymagana reputacja” albo nazwę frakcji, np.
-Zandalar Tribe. Przy #6701 u rogue obowiązuje też górna granica reputacji
-w Ravenholdt. Dodatek wyświetla wymagane progi. Aktualną reputację
-sprawdź w panelu postaci. Te wskazówki nie zwiększają liczby braków.
+W /klasa inne wyszukaj "wymagana reputacja" albo nazwe frakcji, np.
+Zandalar Tribe. Przy #6701 u rogue obowiazuje tez gorna granica reputacji
+w Ravenholdt. Dodatek wyswietla wymagane progi. Aktualna reputacje
+sprawdz w panelu postaci. Te wskazowki nie zwiekszaja liczby brakow.
 
-W /klasa start możesz wyszukać dwa ataki związane z bronią startową.
-• Warrior i Rogue — Throw (#2764) dla broni miotanej, umiejętność Thrown.
-• Mage, Priest i Warlock — Shoot (#5019) dla różdżki, umiejętność Wands.
-  Atak łukiem, kuszą lub bronią palną (#3018) ma inną funkcję.
-Dodatek sprawdza znajomość ataku niezależnie od aktualnie założonej broni.
-Przypisania startowe odpowiadają AzerothCore. Prywatne serwery mogą zmieniać
-dostępność umiejętności broni. Weryfikuj te braki w księdze zaklęć.
+W /klasa start mozesz wyszukac dwa ataki zwiazane z bronia startowa.
+- Warrior i Rogue - Throw (#2764) dla broni miotanej, umiejetnosc Thrown.
+- Mage, Priest i Warlock - Shoot (#5019) dla rozdzki, umiejetnosc Wands.
+  Atak lukiem, kusza lub bronia palna (#3018) ma inna funkcje.
+Dodatek sprawdza znajomosc ataku niezaleznie od aktualnie zalozonej broni.
+Przypisania startowe odpowiadaja AzerothCore. Prywatne serwery moga zmieniac
+dostepnosc umiejetnosci broni. Weryfikuj te braki w ksiedze zaklec.
 
-W /klasa start wyszukaj „pasywna”, aby sprawdzić zdolności pasywne.
-• Warrior, Paladin i Shaman mają Block (#107) od poziomu 1.
-• Rogue zna Dual Wield (#674) od poziomu 1. Poziom 10 w zakładce „Trener”
-  pochodzi z oferty trenera w AzerothCore. W „Brakach” wystarczy jeden wpis.
-• Death Knight zaczyna na poziomie 55 z Dual Wield, Parry (#3127),
+W /klasa start wyszukaj "pasywna", aby sprawdzic zdolnosci pasywne.
+- Warrior, Paladin i Shaman maja Block (#107) od poziomu 1.
+- Rogue zna Dual Wield (#674) od poziomu 1. Poziom 10 w zakladce "Trener"
+  pochodzi z oferty trenera w AzerothCore. W "Brakach" wystarczy jeden wpis.
+- Death Knight zaczyna na poziomie 55 z Dual Wield, Parry (#3127),
   Forceful Deflection (#49410), Blood Plague (#59879), Frost Fever (#59921)
   i Runic Focus (#61455). Dodatek sprawdza pasywne czary postaci.
-  Aktywne choroby na przeciwniku mają inne ID.
+  Aktywne choroby na przeciwniku maja inne ID.
 
-Gdy widzisz „Do wyboru”, wystarczy jeden wariant. Od wersji 1.2.6 w dwóch
-seriach dodatek liczy alternatywne zadania początkowe jako jeden krok.
-• Warlock od poziomu 50 rozpoczyna od An Imp's Request #8419 lub Hot and
-  Itchy #8420. Następny etap to The Wrong Stuff #8421.
-• Paladyn Przymierza od poziomu 60 ma do wyboru dwa zadania Lord Grayson
+Gdy widzisz "Do wyboru", wystarczy jeden wariant. Od wersji 1.2.6 w dwoch
+seriach dodatek liczy alternatywne zadania poczatkowe jako jeden krok.
+- Warlock od poziomu 50 rozpoczyna od An Imp's Request #8419 lub Hot and
+  Itchy #8420. Nastepny etap to The Wrong Stuff #8421.
+- Paladyn Przymierza od poziomu 60 ma do wyboru dwa zadania Lord Grayson
   Shadowbreaker. #7638 daje Duthorian Rall, a #7670 Brandur Ironhammer.
   Dalej jest Emphasis on Sacrifice #7637.
-Wpisz /klasa braki i wyszukaj numer jednego z wariantów. Gdy wybór wciąż
-jest otwarty, oba numery prowadzą do tego samego wiersza. Po przyjęciu
-jednego wariantu dodatek śledzi wybraną drogę. Jeśli serwer potwierdził
-już kolejny etap, brak zapisu o wyborze nie zwiększa licznika.
+Wpisz /klasa braki i wyszukaj numer jednego z wariantow. Gdy wybor wciaz
+jest otwarty, oba numery prowadza do tego samego wiersza. Po przyjeciu
+jednego wariantu dodatek sledzi wybrana droge. Jesli serwer potwierdzil
+juz kolejny etap, brak zapisu o wyborze nie zwieksza licznika.
 
-U maga Przymierza od poziomu 10 domyślny wybór zależy od rasy.
-• Człowiek — Mirror Lake #1861.
-• Gnom — Mage-tastic Gizmonitor #1880.
-• Draenei — Control #9595.
+U maga Przymierza od poziomu 10 domyslny wybor zalezy od rasy.
+- Czlowiek - Mirror Lake #1861.
+- Gnom - Mage-tastic Gizmonitor #1880.
+- Draenei - Control #9595.
 Samo wprowadzenie Speak with Jennea #1860 nie ukrywa zadania gnoma ani
-draenei. Jeśli serwer potwierdzi wykonanie Mirror Lake, pozostałe dwa
-warianty nie są już zaległościami. U maga obu frakcji przyjęte lub oddane
-zadanie główne ma pierwszeństwo przed wprowadzeniem do innego wariantu
-tej serii. Sprawdź wybraną drogę w /klasa zadania.
+draenei. Jesli serwer potwierdzi wykonanie Mirror Lake, pozostale dwa
+warianty nie sa juz zaleglosciami. U maga obu frakcji przyjete lub oddane
+zadanie glowne ma pierwszenstwo przed wprowadzeniem do innego wariantu
+tej serii. Sprawdz wybrana droge w /klasa zadania.
 
 U szamana Hordy od poziomu 30 wpisz /klasa braki i wyszukaj Call of Air.
-Możesz wybrać #1531 u Searna Firewardera w Orgrimmarze albo #1532
+Mozesz wybrac #1531 u Searna Firewardera w Orgrimmarze albo #1532
 u Xanisa Flameweavera w Thunder Bluff. Przed wyborem oba numery i obie
-nazwy NPC prowadzą do jednego wpisu. Po przyjęciu zadania dodatek śledzi
+nazwy NPC prowadza do jednego wpisu. Po przyjeciu zadania dodatek sledzi
 wybrany wariant. Do Relic of the Earthen Ring #14100 wystarczy jeden
-Air Totem oraz pozostałe trzy totemy. Draenei mają własną serię zadań.
+Air Totem oraz pozostale trzy totemy. Draenei maja wlasna serie zadan.
 
-U warlocka podczas Fragments of the Orb of Orahil #1799 możesz wybrać
+U warlocka podczas Fragments of the Orb of Orahil #1799 mozesz wybrac
 Shard of a Felhound #4962 lub Shard of an Infernal #4963. Przed wyborem
-w /klasa braki i /klasa zadania oba numery odłamków wskazują wspólny
-wiersz. Tak samo działa wyszukiwanie zakończeń #4964 i #4975. Po wyborze
+w /klasa braki i /klasa zadania oba numery odlamkow wskazuja wspolny
+wiersz. Tak samo dziala wyszukiwanie zakonczen #4964 i #4975. Po wyborze
 Felhound prowadzi do #4964, a Infernal do #4975.
 
-Przy aktywnym wprowadzeniu dodatek pokazuje, u kogo je zakończyć.
-Przykład dla warlocka na poziomie 30. Jeśli masz w dzienniku Seeking
+Przy aktywnym wprowadzeniu dodatek pokazuje, u kogo je zakonczyc.
+Przyklad dla warlocka na poziomie 30. Jesli masz w dzienniku Seeking
 Strahad (#1798, #2996 lub #3001), w /klasa skille odszukaj Summon
-Felhunter. Gdy wprowadzenie jest gotowe do oddania, podpowiedź wskazuje
+Felhunter. Gdy wprowadzenie jest gotowe do oddania, podpowiedz wskazuje
 je i Strahada Farsana. Po oddaniu przejdziesz do Tome of the Cabal.
-Wprowadzenia, których nie masz w dzienniku, pozostają poza licznikiem.
-W niektórych seriach AzerothCore wymaga oddania konkretnego wprowadzenia.
-Dodatek podpowiada wtedy, które warto sprawdzić. Dotyczy to również
+Wprowadzenia, ktorych nie masz w dzienniku, pozostaja poza licznikiem.
+W niektorych seriach AzerothCore wymaga oddania konkretnego wprowadzenia.
+Dodatek podpowiada wtedy, ktore warto sprawdzic. Dotyczy to rowniez
 Mirror Lake i The Balnir Farmstead u maga.
 
-U wojownika Przymierza po Fire Hardened Mail #1701 możesz sprawdzić
+U wojownika Przymierza po Fire Hardened Mail #1701 mozesz sprawdzic
 Burning Blood #1705, Iron Coral #1708 i Sunscorched Shells #1710.
 Furen's Armor #1782 jest osobnym zadaniem. U wojownika Hordy po Brutal
-Armor #1838 sprawdź wprowadzenia u Thun'grima. Na serwerach z innymi
-warunkami przydatne mogą być #1782 lub Brutal Hauberk #1848.
+Armor #1838 sprawdz wprowadzenia u Thun'grima. Na serwerach z innymi
+warunkami przydatne moga byc #1782 lub Brutal Hauberk #1848.
 
-U wojownika Hordy dostępność wprowadzeń do Brutal Armor zależy od serwera.
-W /klasa zadania znajdziesz domyślny wariant dla swojej rasy, a w /klasa
-inne sprawdzisz pozostałe. Dotyczy to #1839, #1840 i #1841. Jeśli NPC
-nie ma zadania #1842, #1844 lub #1846, najedź na wpis po wskazówkę.
+U wojownika Hordy dostepnosc wprowadzen do Brutal Armor zalezy od serwera.
+W /klasa zadania znajdziesz domyslny wariant dla swojej rasy, a w /klasa
+inne sprawdzisz pozostale. Dotyczy to #1839, #1840 i #1841. Jesli NPC
+nie ma zadania #1842, #1844 lub #1846, najedz na wpis po wskazowke.
 
 Od wersji 1.2.5 paladyn na poziomie 12 zobaczy w drodze do Redemption
-zadanie z księgi The Tome of Divinity. Dla człowieka to #1642 przed #1643,
-dla krasnoluda #1646 przed #1647. Jeśli brakuje księgi, najedź na zadanie,
-żeby zobaczyć, kto ją daje. Samo zdobycie przedmiotu nie kończy zadania.
-Powtarzalne wydanie księgi nie zwiększa licznika braków.
+zadanie z ksiegi The Tome of Divinity. Dla czlowieka to #1642 przed #1643,
+dla krasnoluda #1646 przed #1647. Jesli brakuje ksiegi, najedz na zadanie,
+zeby zobaczyc, kto ja daje. Samo zdobycie przedmiotu nie konczy zadania.
+Powtarzalne wydanie ksiegi nie zwieksza licznika brakow.
 
-Na paladynie, kapłanie, szamanie lub druidzie wpisz /klasa inne i wyszukaj
+Na paladynie, kaplanie, szamanie lub druidzie wpisz /klasa inne i wyszukaj
 Val'anyr. Lista zawiera Ancient History #13622 oraz Val'anyr, Hammer of
 Ancient Kings #13629. Pierwsze zadanie rozpoczyna przedmiot #45039.
-Oba etapy są opcjonalne. W archiwum wojownika i paladyna są również dwa
-wcześniejsze etapy Quel'Serrar #7507 i #7508. Nie są zaległościami.
+Oba etapy sa opcjonalne. W archiwum wojownika i paladyna sa rowniez dwa
+wczesniejsze etapy Quel'Serrar #7507 i #7508. Nie sa zaleglosciami.
 
-W „Pozostałych” znajdziesz także inne zadania wspólne dla wybranych klas.
-Wariant The Purification of Quel'Delar #24596 dla kapłana Blood Elf jest
+W "Pozostalych" znajdziesz takze inne zadania wspolne dla wybranych klas.
+Wariant The Purification of Quel'Delar #24596 dla kaplana Blood Elf jest
 zadaniem dodatkowym. Prowadzi do #24798.
 
-Wpisz /klasa inne i wyszukaj T0.5 lub Dungeon Set 2. U dziewięciu klas,
-które mają ten zestaw, lista obejmuje 29 etapów od An Earnest Proposition
-do Saving the Best for Last. Widać na niej wymiany dla twojej klasy
-i wspólne kroki pośrednie. Dodatek dobiera warianty dla twojej frakcji.
-Ta opcjonalna seria od poziomu 58 nie zwiększa licznika braków.
+Wpisz /klasa inne i wyszukaj T0.5 lub Dungeon Set 2. U dziewieciu klas,
+ktore maja ten zestaw, lista obejmuje 29 etapow od An Earnest Proposition
+do Saving the Best for Last. Widac na niej wymiany dla twojej klasy
+i wspolne kroki posrednie. Dodatek dobiera warianty dla twojej frakcji.
+Ta opcjonalna seria od poziomu 58 nie zwieksza licznika brakow.
 
-U druida, kapłana, maga i warlocka w /klasa inne wyszukaj Atiesh.
-Zobaczysz dwa wspólne etapy oraz finał twojej klasy. Seria jest archiwalna.
+U druida, kaplana, maga i warlocka w /klasa inne wyszukaj Atiesh.
+Zobaczysz dwa wspolne etapy oraz final twojej klasy. Seria jest archiwalna.
 
-Na rycerzu śmierci w /klasa inne wyszukaj Welcome! (#12781) albo numer
+Na rycerzu smierci w /klasa inne wyszukaj Welcome! (#12781) albo numer
 kuponu Ebon Hold Gift Voucher (#39713). To opcjonalne zadanie z edycji
-kolekcjonerskiej. Dostępność kuponu zależy od serwera. Do ukończenia
-serii wprowadzającej w Acherus nie potrzebujesz kuponu.
+kolekcjonerskiej. Dostepnosc kuponu zalezy od serwera. Do ukonczenia
+serii wprowadzajacej w Acherus nie potrzebujesz kuponu.
 
-Na wojowniku, paladynie lub rycerzu śmierci wpisz /klasa inne i wyszukaj
-Shadowmourne. Zobaczysz 10 etapów od The Sacred and the Corrupt do The Lich
-King's Last Stand oraz 6 opcjonalnych zadań związanych ze skrzynią.
-Aktywne zadania widać również w „Zadaniach”. Cała seria pozostaje poza
-licznikiem braków. Dodatek nie sprawdza reputacji, ekwipunku ani dostępu
+Na wojowniku, paladynie lub rycerzu smierci wpisz /klasa inne i wyszukaj
+Shadowmourne. Zobaczysz 10 etapow od The Sacred and the Corrupt do The Lich
+King's Last Stand oraz 6 opcjonalnych zadan zwiazanych ze skrzynia.
+Aktywne zadania widac rowniez w "Zadaniach". Cala seria pozostaje poza
+licznikiem brakow. Dodatek nie sprawdza reputacji, ekwipunku ani dostepu
 do rajdu.
 
-W AzerothCore załóż Shadowmourne i pokonaj Lich Kinga z zadaniem #24748
-w dzienniku. Przed oddaniem zadania sprawdź łup. Jeśli masz Sealed Chest
-#51315, użyj jej, aby rozpocząć Personal Property #24914. Po oddaniu
-otwórz Unsealed Chest #51316. Pięć przedmiotów służy do pięciu niezależnych
-zadań #24915–#24919. W „Pozostałych” można wyszukać numer zadania,
+W AzerothCore zaloz Shadowmourne i pokonaj Lich Kinga z zadaniem #24748
+w dzienniku. Przed oddaniem zadania sprawdz lup. Jesli masz Sealed Chest
+#51315, uzyj jej, aby rozpoczac Personal Property #24914. Po oddaniu
+otworz Unsealed Chest #51316. Piec przedmiotow sluzy do pieciu niezaleznych
+zadan #24915-#24919. W "Pozostalych" mozna wyszukac numer zadania,
 przedmiotu do oddania lub nagrody. Wierzchowiec Crimson Deathcharger
-z nagrody za #24915 jest opisany przy zadaniu. Nie liczy się do umiejętności
-klasowych. Zasady przyznawania łupu mogą zależeć od serwera.
+z nagrody za #24915 jest opisany przy zadaniu. Nie liczy sie do umiejetnosci
+klasowych. Zasady przyznawania lupu moga zalezec od serwera.
 
-Na łotrzyku w /klasa inne wyszukaj Thistle Tea lub #18160. Przepis jest
-nagrodą za Klaven's Tower (Alliance) lub Mission: Possible But Not Probable
-(Horde). Poziom 20 dotyczy zadania. Użycie przepisu wymaga Cooking 60.
-Jeśli gra nie potwierdzi znajomości przepisu, sprawdź go w oknie Cooking.
-To opcjonalna receptura, poza licznikiem umiejętności klasy.
+Na lotrzyku w /klasa inne wyszukaj Thistle Tea lub #18160. Przepis jest
+nagroda za Klaven's Tower (Alliance) lub Mission: Possible But Not Probable
+(Horde). Poziom 20 dotyczy zadania. Uzycie przepisu wymaga Cooking 60.
+Jesli gra nie potwierdzi znajomosci przepisu, sprawdz go w oknie Cooking.
+To opcjonalna receptura, poza licznikiem umiejetnosci klasy.
 
-Na magu wpisz /klasa inne i wyszukaj „księga”. Pięć opcjonalnych zdolności
+Na magu wpisz /klasa inne i wyszukaj "ksiega". Piec opcjonalnych zdolnosci
 to Polymorph (Turtle, Black Cat, Rabbit), Dalaran Intellect i Dalaran Brilliance.
-Wpisy pokazują stan nauki i ID przedmiotu. Są poza licznikiem braków.
-U warlocka opisy Inferno i Ritual of Doom wskazują również odpowiednie księgi.
-Dodatek nie zawiera pełnego katalogu przedmiotów uczących zaklęć.
+Wpisy pokazuja stan nauki i ID przedmiotu. Sa poza licznikiem brakow.
+U warlocka opisy Inferno i Ritual of Doom wskazuja rowniez odpowiednie ksiegi.
+Dodatek nie zawiera pelnego katalogu przedmiotow uczacych zaklec.
 
-Na rogue i priest zakładka „Z questów” może być pusta. Zajrzyj do „Trener”.
-U rogue nie ma obowiązkowego starego skilla wytwarzania trucizn. U warlocka
-Summon Imp znajduje się na liście trenera. U shamana Air Totem to przedmiot.
-Klasyczne wierzchowce i zaklęcia dostępne z kilku źródeł mogą już być znane.
+Na rogue i priest zakladka "Z questow" moze byc pusta. Zajrzyj do "Trener".
+U rogue nie ma obowiazkowego starego skilla wytwarzania trucizn. U warlocka
+Summon Imp znajduje sie na liscie trenera. U shamana Air Totem to przedmiot.
+Klasyczne wierzchowce i zaklecia dostepne z kilku zrodel moga juz byc znane.
 
-Prywatne serwery mogą zmieniać nagrody, poziomy, warunki i historię postaci.
-Współrzędne zleceniodawców są orientacyjne. Nie wszystkie lokalizacje są znane.
-Podpowiedź i wyszukiwarka uwzględniają pełną listę zapisanych zleceniodawców
-dla twojej frakcji. Dodatek nie wymaga innych addonów. Nie wysyła danych do graczy.
+Prywatne serwery moga zmieniac nagrody, poziomy, warunki i historie postaci.
+Wspolrzedne zleceniodawcow sa orientacyjne. Nie wszystkie lokalizacje sa znane.
+Podpowiedz i wyszukiwarka uwzgledniaja pelna liste zapisanych zleceniodawcow
+dla twojej frakcji. Dodatek nie wymaga innych addonow. Nie wysyla danych do graczy.
 Przechowuje tylko ustawienia ikony i raportu. Historia nie jest zapisywana.
 
-WERYFIKACJA I ŹRÓDŁA
+WERYFIKACJA I ZRODLA
 
-Logikę i obsługę okna sprawdzono przy użyciu Lua 5.1.5 oraz symulacji WoW API.
-Testy obejmują 62 kombinacje klasy i rasy, 830 profili poziomów w trzech
-stanach oraz oddzielne próby po usunięciu zadania, zdolności lub rangi.
-Osobny test najwyższych znanych rang obejmuje 4420 kombinacji klasy, rasy
-i poziomu. Sprawdzono też rozgałęzienia, zwijanie dziennika i opóźnione
-odpowiedzi serwera. Testy obejmują też osobne powiadomienia o przyjęciu
-zadania, postępie i nauce zaklęcia, ładowanie księgi oraz zmianę zawartości
-dziennika bez zmiany liczby wpisów. Na 620 profilach z różnym stopniem
-ukończenia zadań i nauki zaklęć porównano raport, liczniki i filtrowane listy.
-Sprawdzono warianty zadań wspólnych na 62 kombinacjach klasy i rasy,
-230 symulowanych oddań w serii Shadowmourne i obie frakcje łotrzyka.
-Osobno sprawdzono 16 oddań w dwóch ścieżkach The Tome of Divinity
+Logike i obsluge okna sprawdzono przy uzyciu Lua 5.1.5 oraz symulacji WoW API.
+Testy obejmuja 62 kombinacje klasy i rasy, 830 profili poziomow w trzech
+stanach oraz oddzielne proby po usunieciu zadania, zdolnosci lub rangi.
+Osobny test najwyzszych znanych rang obejmuje 4420 kombinacji klasy, rasy
+i poziomu. Sprawdzono tez rozgalezienia, zwijanie dziennika i opoznione
+odpowiedzi serwera. Testy obejmuja tez osobne powiadomienia o przyjeciu
+zadania, postepie i nauce zaklecia, ladowanie ksiegi oraz zmiane zawartosci
+dziennika bez zmiany liczby wpisow. Na 620 profilach z roznym stopniem
+ukonczenia zadan i nauki zaklec porownano raport, liczniki i filtrowane listy.
+Sprawdzono warianty zadan wspolnych na 62 kombinacjach klasy i rasy,
+230 symulowanych oddan w serii Shadowmourne i obie frakcje lotrzyka.
+Osobno sprawdzono 16 oddan w dwoch sciezkach The Tome of Divinity
 oraz 34 oddania w serii Val'anyr na wszystkich uprawnionych rasach i klasach.
-Sprawdzono również obie drogi rozpoczęcia serii dla paladynów Przymierza
-i warlocków oraz widoczność wprowadzeń do Brutal Armor u wojowników Hordy.
-Wersja 1.2.7 przeszła 800 prób wyszukiwania wariantów odłamka i zakończeń
-serii u warlocka. Przy odczycie samych odnośników z księgi zaklęć sprawdzono
-wyszukiwanie 2022 wpisów trenerów oraz 124 zmiany znanej rangi.
-W wersji 1.2.8 sprawdzono 138 oddań zadań ze skrzyni oraz 736 kombinacji
-ukończenia pięciu zadań w Icecrown Citadel. Testy obejmują również
-oddzielne potwierdzenia znajomości czaru i zakończenia zadania.
-Wersja 1.2.9 uwzględnia oba warianty Call of Air w wyszukiwarce.
-Sprawdzono także 215 rang u trenerów zależnych od talentów oraz
-11 umiejętności z zadań dostępnych również u trenera lub z księgi.
-W wersji 1.2.10 zasymulowano 4358 awansów z opóźnionym odczytem poziomu.
+Sprawdzono rowniez obie drogi rozpoczecia serii dla paladynow Przymierza
+i warlockow oraz widocznosc wprowadzen do Brutal Armor u wojownikow Hordy.
+Wersja 1.2.7 przeszla 800 prob wyszukiwania wariantow odlamka i zakonczen
+serii u warlocka. Przy odczycie samych odnosnikow z ksiegi zaklec sprawdzono
+wyszukiwanie 2022 wpisow trenerow oraz 124 zmiany znanej rangi.
+W wersji 1.2.8 sprawdzono 138 oddan zadan ze skrzyni oraz 736 kombinacji
+ukonczenia pieciu zadan w Icecrown Citadel. Testy obejmuja rowniez
+oddzielne potwierdzenia znajomosci czaru i zakonczenia zadania.
+Wersja 1.2.9 uwzglednia oba warianty Call of Air w wyszukiwarce.
+Sprawdzono takze 215 rang u trenerow zaleznych od talentow oraz
+11 umiejetnosci z zadan dostepnych rowniez u trenera lub z ksiegi.
+W wersji 1.2.10 zasymulowano 4358 awansow z opoznionym odczytem poziomu.
 Sprawdzono wszystkie 62 kombinacje klasy i rasy, w tym awanse przy ukrytym
-oknie i podczas odświeżania księgi zaklęć.
-W wersji 1.2.11 sprawdzono 24 profile maga, w tym stan przed przyjęciem
-zadania, w oczekiwaniu na historię i po jej otrzymaniu. Sprawdzono także
-wybór ścieżki po porzuceniu zadań i historię po zmianie rasy lub frakcji.
-W wersji 1.2.12 porównano ID zadań każdej klasy z modułem EveryQuest_Classes.
-Wszystkie 643 wpisy są w bazie. Część z nich to zadania opcjonalne lub
-historyczne. Dodatek uwzględnia też zadania z innych kategorii.
-W wersji 1.2.13 porównano umiejętności startowe z liniami umiejętności
-nowych postaci. Sprawdzono także ścieżki łotrzyka, maga i warlocka.
-Zadanie główne ma pierwszeństwo, gdy w dzienniku pozostaje wprowadzenie
-do innej, wykluczającej się ścieżki.
-Jeśli klient nie zwróci nazwy wyższej formy druida, lista trenera wyświetli
-Dire Bear Form lub Swift Flight Form zgodnie z identyfikatorem zaklęcia.
-W 1.2.14 w opisach zadań widać także dalsze etapy ustalone z wymagań
-następnych zadań, w tym odgałęzienia. Niektóre wymagają kilku wcześniejszych
-kroków. Po Mennet Carkad (#1885) łotrzyk przechodzi do The Deathstalkers
-(#14420). Archiwalne #1886 pozostaje w „Pozostałych”. Aktywne wprowadzenia
-są uwzględniane w „Brakach” do oddania lub porzucenia.
-W 1.2.15 sprawdzono grupowanie rang w liczniku, wyszukiwanie zleceniodawców
-oraz podpowiedzi przy niepełnej historii.
-W 1.2.16 uzupełniono warunki nauki 24 zdolności druida. Osiem wymaga
-Bear Form, a szesnaście Cat Form. W podpowiedziach o wymaganych czarach
-dodatek korzysta z nazw w języku klienta, jeśli są dostępne. Lista zadań
-i liczba umiejętności nie zmieniły się.
-W 1.2.17 dodano informacje o zakończeniu 101 wprowadzeń oraz 14 powiązań
-z kolejnym zadaniem. Uwzględniono aktywne wprowadzenia w podpowiedziach
-zadań i umiejętności. Poprawiono kolejność zadań zbroi wojownika.
-W 1.2.18 poprawiono wybór frakcji NPC dla zadań #8410, #9063, #7562
-i #8419. Usunięto limit ośmiu zleceniodawców. Wyszukiwarka i podpowiedzi
-pokazują teraz także pozostałych NPC dla #9757, #8254 i #8419.
-W 1.2.19 poprawiono stany sześciu zadań pomocniczych paladyna i szamana.
-Uzupełniono opisy reputacji oraz nagród w punktach talentów u DK.
-W 1.2.20 poprawiono wskazówki dla druida i paladyna, gdy wymagania
-uczenia się niższych rang są już spełnione, a wyższych jeszcze nie.
-W 1.2.21 poprawiono obsługę kilku zadań w zwiniętym dzienniku, w tym
-ponownie przyjętych zadań powtarzalnych. Dodano ochronę przed cofnięciem
-potwierdzonego postępu po spóźnionej, niepełnej odpowiedzi serwera.
-W 1.2.22 poprawiono liczenie aktywnych zadań przy kilku zwiniętych działach
-i przy rozwijaniu jednego z nich w trakcie odświeżania historii.
-W 1.2.23 poprawiono obsługę potwierdzeń oddania jednego lub dwóch zadań,
-które docierają przed aktualizacją dziennika. Sprawdzono 744 scenariusze
-z różną kolejnością zdarzeń w 62 kombinacjach klasy i rasy.
-W 1.2.24 poprawiono liczniki przy niepełnym odczycie księgi zaklęć.
-Sprawdzono także dostępność 17 zadań druida zależnych od Riding 300.
-W 1.2.25 poprawiono wyszukiwanie nazw z apostrofem i odstępami. Dodano
-wyszukiwanie umiejętności po ID zadania i zadania po ID przyznawanej
-umiejętności. Gdy dwa widoczne zadania uczą tej samej zdolności, obydwa
-widać w szczegółach. Zdolność jest liczona tylko raz.
-Dodatek nie był testowany w uruchomionym kliencie 3.3.5a.
+oknie i podczas odswiezania ksiegi zaklec.
+W wersji 1.2.11 sprawdzono 24 profile maga, w tym stan przed przyjeciem
+zadania, w oczekiwaniu na historie i po jej otrzymaniu. Sprawdzono takze
+wybor sciezki po porzuceniu zadan i historie po zmianie rasy lub frakcji.
+W wersji 1.2.12 porownano ID zadan kazdej klasy z modulem EveryQuest_Classes.
+Wszystkie 643 wpisy sa w bazie. Czesc z nich to zadania opcjonalne lub
+historyczne. Dodatek uwzglednia tez zadania z innych kategorii.
+W wersji 1.2.13 porownano umiejetnosci startowe z liniami umiejetnosci
+nowych postaci. Sprawdzono takze sciezki lotrzyka, maga i warlocka.
+Zadanie glowne ma pierwszenstwo, gdy w dzienniku pozostaje wprowadzenie
+do innej, wykluczajacej sie sciezki.
+Jesli klient nie zwroci nazwy wyzszej formy druida, lista trenera wyswietli
+Dire Bear Form lub Swift Flight Form zgodnie z identyfikatorem zaklecia.
+W 1.2.14 w opisach zadan widac takze dalsze etapy ustalone z wymagan
+nastepnych zadan, w tym odgalezienia. Niektore wymagaja kilku wczesniejszych
+krokow. Po Mennet Carkad (#1885) lotrzyk przechodzi do The Deathstalkers
+(#14420). Archiwalne #1886 pozostaje w "Pozostalych". Aktywne wprowadzenia
+sa uwzgledniane w "Brakach" do oddania lub porzucenia.
+W 1.2.15 sprawdzono grupowanie rang w liczniku, wyszukiwanie zleceniodawcow
+oraz podpowiedzi przy niepelnej historii.
+W 1.2.16 uzupelniono warunki nauki 24 zdolnosci druida. Osiem wymaga
+Bear Form, a szesnascie Cat Form. W podpowiedziach o wymaganych czarach
+dodatek korzysta z nazw w jezyku klienta, jesli sa dostepne. Lista zadan
+i liczba umiejetnosci nie zmienily sie.
+W 1.2.17 dodano informacje o zakonczeniu 101 wprowadzen oraz 14 powiazan
+z kolejnym zadaniem. Uwzgledniono aktywne wprowadzenia w podpowiedziach
+zadan i umiejetnosci. Poprawiono kolejnosc zadan zbroi wojownika.
+W 1.2.18 poprawiono wybor frakcji NPC dla zadan #8410, #9063, #7562
+i #8419. Usunieto limit osmiu zleceniodawcow. Wyszukiwarka i podpowiedzi
+pokazuja teraz takze pozostalych NPC dla #9757, #8254 i #8419.
+W 1.2.19 poprawiono stany szesciu zadan pomocniczych paladyna i szamana.
+Uzupelniono opisy reputacji oraz nagrod w punktach talentow u DK.
+W 1.2.20 poprawiono wskazowki dla druida i paladyna, gdy wymagania
+uczenia sie nizszych rang sa juz spelnione, a wyzszych jeszcze nie.
+W 1.2.21 poprawiono obsluge kilku zadan w zwinietym dzienniku, w tym
+ponownie przyjetych zadan powtarzalnych. Dodano ochrone przed cofnieciem
+potwierdzonego postepu po spoznionej, niepelnej odpowiedzi serwera.
+W 1.2.22 poprawiono liczenie aktywnych zadan przy kilku zwinietych dzialach
+i przy rozwijaniu jednego z nich w trakcie odswiezania historii.
+W 1.2.23 poprawiono obsluge potwierdzen oddania jednego lub dwoch zadan,
+ktore docieraja przed aktualizacja dziennika. Sprawdzono 744 scenariusze
+z rozna kolejnoscia zdarzen w 62 kombinacjach klasy i rasy.
+W 1.2.24 poprawiono liczniki przy niepelnym odczycie ksiegi zaklec.
+Sprawdzono takze dostepnosc 17 zadan druida zaleznych od Riding 300.
+W 1.2.25 poprawiono wyszukiwanie nazw z apostrofem i odstepami. Dodano
+wyszukiwanie umiejetnosci po ID zadania i zadania po ID przyznawanej
+umiejetnosci. Gdy dwa widoczne zadania ucza tej samej zdolnosci, obydwa
+widac w szczegolach. Zdolnosc jest liczona tylko raz.
+W 1.2.26 wszystkie pliki dodatku korzystaja z ASCII. Wyszukiwarka nadal
+przyjmuje nazwy z polskimi znakami. Poprawiono wykrywanie pasywnych
+umiejetnosci, w tym Plate Mail (#750) oraz Mail (#8737).
+Dodatek nie byl testowany w uruchomionym kliencie 3.3.5a.
 
-Indeks zadań, NPC, trenerów i rang opracowano na podstawie tabel AzerothCore
-(edycja danych do użycia w Lua, własne reguły wariantów i wykluczeń).
+Indeks zadan, NPC, trenerow i rang opracowano na podstawie tabel AzerothCore
+(edycja danych do uzycia w Lua, wlasne reguly wariantow i wykluczen).
 https://github.com/azerothcore/azerothcore-wotlk/tree/8d145b2159b6d5ad22e62066f88e1bc57983d7ba/data/sql/base/db_world
 https://www.azerothcore.org/wiki/quest_template
 https://www.azerothcore.org/wiki/quest_template_addon
@@ -417,7 +428,7 @@ https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_wo
 https://www.azerothcore.org/wiki/factiontemplate
 https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_world/creature_template.sql
 
-Porównanie identyfikatorów, klas, wariantów i nagród
+Porownanie identyfikatorow, klas, wariantow i nagrod
 https://github.com/Questie/QuestieDB
 https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_world/creature_questender.sql
 https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_world/quest_template_addon.sql
@@ -454,7 +465,7 @@ https://wotlk.evowow.com/?quest=24798
 https://wotlk.evowow.com/?item=18160
 https://wotlk.evowow.com/?spell=9513
 
-Warunki oddania zadań i ograniczenia przedmiotów
+Warunki oddania zadan i ograniczenia przedmiotow
 https://www.azerothcore.org/wiki/conditions
 https://www.azerothcore.org/wiki/item_template
 https://wotlk.evowow.com/?quest=1646
@@ -463,20 +474,20 @@ https://wotlk.evowow.com/?item=45039
 https://wotlkdb.com/?quest=13629
 https://wotlkdb.com/?quest=7509
 
-Warunki zdobycia Sealed Chest oraz zawartość Unsealed Chest
+Warunki zdobycia Sealed Chest oraz zawartosc Unsealed Chest
 https://github.com/azerothcore/azerothcore-wotlk/blob/8d145b2159b6d5ad22e62066f88e1bc57983d7ba/data/sql/base/db_world/conditions.sql
 https://github.com/azerothcore/azerothcore-wotlk/blob/8d145b2159b6d5ad22e62066f88e1bc57983d7ba/data/sql/base/db_world/item_loot_template.sql
 https://wotlk.evowow.com/?item=51316
 https://warcraft.wiki.gg/wiki/Unsealed_Chest
 
-Alternatywne początki serii i różnice między bazami zadań
+Alternatywne poczatki serii i roznice miedzy bazami zadan
 https://wotlk.evowow.com/?quest=8421
 https://wotlk.evowow.com/?quest=7637
 https://wotlkdb.com/index.php?quest=1840
 https://wotlk.evowow.com/?quest=1841
 https://www.azerothcore.org/wiki/quest_template_addon
 
-Dodatkowe porównanie wymagań i wariantów
+Dodatkowe porownanie wymagan i wariantow
 https://wotlkdb.com/?quest=1861
 https://wotlkdb.com/?quest=1880
 https://wotlk.evowow.com/?quest=9595
@@ -494,7 +505,7 @@ https://wotlkdb.com/?quest=7
 https://wotlkdb.com/index.php?quest=397
 https://www.wowhead.com/wotlk/quest=1712/cyclonian
 
-Księgi maga i warlocka
+Ksiegi maga i warlocka
 https://www.wowhead.com/wotlk/item=22739/tome-of-polymorph-turtle
 https://www.wowhead.com/wotlk/item=44709/tome-of-polymorph-black-cat
 https://www.wowhead.com/wotlk/item=44793/tome-of-polymorph-rabbit
@@ -503,11 +514,11 @@ https://www.wowhead.com/wotlk/item=44714/tome-of-dalaran-brilliance
 https://wotlk.evowow.com/?item=4213
 https://www.wowhead.com/wotlk/item=9214/grimoire-of-inferno
 
-Identyfikatory zaklęć, talentów, map i efekty nauki sprawdzono z danymi 12340.
+Identyfikatory zaklec, talentow, map i efekty nauki sprawdzono z danymi 12340.
 https://github.com/Haeniken/TrinityCore-3.3.5-data-multilang/tree/main/dbc
 https://github.com/Torrer/TrinityCore-3.3.5-data/tree/master/dbc
 
-Interfejs i historia zadań
+Interfejs i historia zadan
 https://github.com/wowgaming/3.3.5-interface-files
 https://github.com/wowgaming/3.3.5-interface-files/blob/main/QuestLogFrame.lua
 https://github.com/wowgaming/3.3.5-interface-files/blob/main/SpellBookFrame.lua
@@ -518,6 +529,6 @@ https://warcraft.wiki.gg/wiki/API_IsSpellKnown
 https://warcraft.wiki.gg/wiki/API:UnitLevel
 https://www.addonstudio.org/wiki/WoW%3AEvents/Player
 
-Kod dodatku i opracowanie danych są dostępne w postaci źródłowej.
-AzerothCore i współtwórcy • GNU GPL v2 • tekst licencji w pliku LICENSE.txt.
+Kod dodatku i opracowanie danych sa dostepne w postaci zrodlowej.
+AzerothCore i wspoltworcy / GNU GPL v2 / tekst licencji w pliku LICENSE.txt.
 World of Warcraft jest znakiem towarowym Blizzard Entertainment.
