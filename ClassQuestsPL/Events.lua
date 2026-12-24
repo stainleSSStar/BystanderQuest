@@ -32,9 +32,12 @@ local function summary(note)
     local o=C.result
     if not o then return end
     local q,s,t=C.counts(o)
+    local w=o.weapons
+    local weapons="Bron "..w.learned.."/"..w.total.." (braki "..w.missing
+        ..(w.future>0 and ", pozniej "..w.future or "")..(w.unknown>0 and ", nieznane "..w.unknown or "")..")"
     C.say((note and note.."  /  " or "").."Do sprawdzenia / zadania |cffffcb83"..q.."|r, skille |cffffcb83"..s..
         "|r (w tym u trenera |cffffcb83"..t.."|r). Z questow "..(o.haveSpells and o.skills or "?")..
-        ", startowe "..(o.haveSpells and o.start or "?")..".  |cff8bcaff/klasa|r")
+        ", startowe "..(o.haveSpells and o.start or "?")..". "..weapons..".  |cff8bcaff/klasa bron|r")
 end
 local function announce()
     if not started or not C.result or (announced and not reportRequested) then return end
@@ -338,7 +341,8 @@ frame:SetScript("OnEvent",function(self,event,unit)
         defer("skills",.6,C.rebuild)
     end
 end)
-local modes={braki=1, zadania=2, lista=2, skille=3, umiejetnosci=3, trener=4, inne=5, start=6}
+local modes={braki=1, zadania=2, lista=2, skille=3, umiejetnosci=3, trener=4, inne=5, start=6,
+             bron=7, bronie=7, weapons=7}
 SLASH_CLASSQUESTSPL1="/klasa"
 SLASH_CLASSQUESTSPL2="/cqpl"
 SlashCmdList["CLASSQUESTSPL"]=function(msg)
@@ -358,6 +362,6 @@ SlashCmdList["CLASSQUESTSPL"]=function(msg)
         ClassQuestsPLChar.quiet=not ClassQuestsPLChar.quiet
         C.say(ClassQuestsPLChar.quiet and "Raport przy logowaniu wylaczony." or "Raport przy logowaniu wlaczony.")
     else
-        C.say("/klasa braki, zadania, skille, trener, inne, start, raport, odswiez, ikona, cisza")
+        C.say("/klasa braki, zadania, skille, trener, inne, start, bron, raport, odswiez, ikona, cisza")
     end
 end

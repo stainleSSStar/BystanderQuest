@@ -24,12 +24,21 @@ Jesli pobierasz cale repozytorium przez **Code -> Download ZIP**, skopiuj do gry
 | `/klasa trener` | Dostepne rangi i wymagania trenerow klasowych oraz trenerow portali |
 | `/klasa start` | Umiejetnosci startowe |
 | `/klasa inne` | Pozostale warianty, zadania powtarzalne, serie archiwalne i ksiegi |
+| `/klasa bron` | Znane i brakujace typy broni oraz mistrzow broni twojej frakcji |
 | `/klasa raport` | Podsumowanie na wlasnym czacie |
 | `/klasa odswiez` | Ponowny odczyt ksiegi, dziennika i historii zadan |
 
 Na wojowniku wpisz `/klasa skille`, wybierz "Cala lista" i wyszukaj `#1719`. Zobaczysz **Berserker Stance** oraz **Intercept**. W zakladce "Zadania" wyszukaj `#2458`, aby odnalezc zadanie **The Affray**. Najedz na wynik, aby zobaczyc szczegoly.
 
 Dodatek sprawdza historie zadan i znajomosc umiejetnosci osobno. "Brak wpisu" oznacza, ze serwer nie potwierdzil oddania zadania. Znak `?` wskazuje na brak danych do obliczenia wyniku. Poczekaj na wczytanie postaci, rozwin dziennik i uzyj `/klasa odswiez`.
+
+## Mistrzowie broni
+
+Wpisz **/klasa bron** i wybierz **Tylko braki**. Po najechaniu na bron zobaczysz imiona mistrzow, miasta, wspolrzedne i podstawowy koszt nauki. Mozesz wyszukac nazwe broni po polsku lub angielsku, miasto, mistrza, ID czaru albo ID bieglosci.
+
+**Bron 8/14** oznacza, ze postac zna osiem z czternastu typow broni dostepnych dla jej klasy. Wyuczona bron z biegloscia 1/400 liczy sie jako znana. Poziom bieglosci widac, gdy klient udostepnia go w liscie umiejetnosci. Jesli widzisz "Nieznany", rozwin Weapon Skills w oknie umiejetnosci (K) i wpisz **/klasa odswiez**.
+
+Zakladka obejmuje oferte 11 mistrzow broni. Wands, Unarmed, tarcze i Dual Wield sa poza ich oferta. Sama bieglosc Unarmed nie potwierdza znajomosci Fist Weapons. Licznik broni jest niezalezny od licznika umiejetnosci klasy.
 
 ## Pancerz i zdolnosci pasywne
 
@@ -46,6 +55,7 @@ Pliki w [ClassQuestsPL](ClassQuestsPL) sa gotowe do uruchomienia w grze bez komp
 | [ClassQuestsPL.toc](ClassQuestsPL/ClassQuestsPL.toc) | Wersja interfejsu, ustawienia postaci i kolejnosc ladowania |
 | [Data.lua](ClassQuestsPL/Data.lua) | Baza zadan, NPC, zaklec i rang |
 | [Audit.lua](ClassQuestsPL/Audit.lua) | Dobor sciezki postaci, wykrywanie brakow i liczniki |
+| [Weapons.lua](ClassQuestsPL/Weapons.lua) | Bieglosci, mistrzowie broni i dostepnosc dla klas |
 | [Window.lua](ClassQuestsPL/Window.lua) | Okno, wyszukiwanie i podpowiedzi |
 | [Events.lua](ClassQuestsPL/Events.lua) | Zdarzenia gry, historia zadan i komendy |
 
@@ -55,7 +65,7 @@ Uruchom [testy](tests/test.lua) w glownym katalogu repozytorium, uzywajac interp
 lua5.1 tests/test.lua
 ```
 
-Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.2.26 przeszla testy w Lua 5.1.5. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
+Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.2.27 przeszla testy w Lua 5.1.5. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
 
 ## Licencja i zrodla
 

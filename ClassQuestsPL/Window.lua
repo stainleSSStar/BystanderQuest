@@ -46,13 +46,15 @@ local function showDetails(b)
     GameTooltip:ClearLines()
     GameTooltip:AddLine(v.title,1,.82,.39,true)
     GameTooltip:AddLine(v.kind.."  #"..v.id.."   /   poziom "..v.level.."   /   "..v.status,.81,.88,.98,true)
-    if v.kind=="Trener" then GameTooltip:AddLine(v.sub,.86,.89,.92,true) end
+    if v.kind=="Trener" or (v.kind=="Bron" and not v.subIsTrainer) then
+        GameTooltip:AddLine(v.sub,.86,.89,.92,true)
+    end
     if v.detail and v.detail~="" then
         for line in v.detail:gmatch("[^\n]+") do GameTooltip:AddLine(line,.93,.92,.87,true) end
     end
     if v.giver and v.giver~="" then
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine(v.kind=="Quest" and "Poczatek zadania" or "Gdzie zaczac",1,.82,.39)
+        GameTooltip:AddLine(v.kind=="Quest" and "Poczatek zadania" or v.kind=="Bron" and "Mistrzowie broni" or "Gdzie zaczac",1,.82,.39)
         for line in v.giver:gmatch("[^\n]+") do GameTooltip:AddLine(line,.72,.83,.94,true) end
     end
     GameTooltip:AddLine(" ")
@@ -63,9 +65,9 @@ local function clickRow(b)
     local v=b.entry
     if not v then return end
     C.say(v.title.."  #"..v.id.."  -  "..v.status)
-    C.say(v.sub)
+    if not v.subIsTrainer then C.say(v.sub) end
     if v.detail then for line in v.detail:gmatch("[^\n]+") do C.say(line) end end
-    if v.giver and v.giver~=v.sub then for line in v.giver:gmatch("[^\n]+") do C.say(line) end end
+    if v.giver and (v.subIsTrainer or v.giver~=v.sub) then for line in v.giver:gmatch("[^\n]+") do C.say(line) end end
 end
 local function badge(f,x,y,icon)
     local t=f:CreateTexture(nil,"ARTWORK")
@@ -94,7 +96,8 @@ end
 
 C.page=1
 C.offset=0
-local tabs={"Braki","Zadania","Z questow","Trener","Pozostale","Startowe"}
+local tabs={"Braki","Zadania","Z questow","Trener","Pozostale","Startowe","Bron"}
+local tabWidths={82,106,108,95,115,103,83}
 local captions={
     "Brakujace skille, zadania do twojego poziomu i nauka u trenerow.",
     "Sciezka postaci. Brak wpisu oznacza, ze serwer nie potwierdzil oddania.",
@@ -130,7 +133,12 @@ function C.render()
     local u=o.unit
     f.person:SetText(u.identity.."   /   poz. "..u.level)
     f.info:SetText(C.statusText())
-    f.caption:SetText(captions[C.page])
+    local w=o.weapons
+    if C.page==7 then
+        f.caption:SetText("Znane "..w.learned.."/"..w.total.."   Braki "..w.missing.."   Pozniej "..w.future.."   Nieznane "..w.unknown)
+    else
+        f.caption:SetText(captions[C.page])
+    end
     local data=o.pages[C.page]
     local filtered={}
     local phrase=fold(f.search:GetText() or ""):match("^%s*(.-)%s*$")
@@ -144,7 +152,7 @@ function C.render()
     local lastPage=math.floor(math.max(0,C.total-1)/N)*N
     C.offset=math.max(0,math.min(C.offset,lastPage))
     for i,b in ipairs(f.tabs) do
-        b.txt:SetText(tabs[i].."  "..#o.pages[i])
+        b.txt:SetText(tabs[i].."  "..(i==7 and (w.learned.."/"..w.total) or #o.pages[i]))
         selectButton(b,C.page==i)
     end
     f.flag.txt:SetText(C.only and "Tylko braki" or "Cala lista")
@@ -161,6 +169,10 @@ function C.render()
                 else msg="Brak zaleglosci na liscie dla tego poziomu." end
             elseif C.page==3 and #data==0 then
                 msg="Ta klasa nie ma na liscie stalych umiejetnosci z questow.\nPrzejdz do zakladki Trener."
+            elseif C.page==7 and C.only then
+                if w.unknown>0 then msg="Nie wszystkie dane sa dostepne. Wybierz Cala lista i sprawdz statusy."
+                elseif w.future>0 then msg="Znasz wszystkie dostepne typy broni na tym poziomie."
+                else msg="Znasz wszystkie typy broni od mistrzow dla swojej klasy." end
             end
         end
         f.empty:SetText(msg)
@@ -230,9 +242,11 @@ local function draw()
     close:SetPoint("TOPRIGHT",f,"TOPRIGHT",-4,-4)
     close:SetScript("OnClick",function() f:Hide() end)
     f.tabs={}
+    local left=16
     for i=1,#tabs do
         local x=i
-        f.tabs[i]=button(f,16+(i-1)*120,69,116,30,tabs[i],function() C.select(x) end)
+        f.tabs[i]=button(f,left,69,tabWidths[i],30,tabs[i],function() C.select(x) end)
+        left=left+tabWidths[i]+4
     end
     rect(f,"BORDER",16,109,202,25,.13,.16,.21,1)
     f.search=CreateFrame("EditBox",nil,f)

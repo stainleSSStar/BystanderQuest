@@ -1,4 +1,4 @@
-KSIEGA KLASOWA   /   ClassQuestsPL 1.2.26
+KSIEGA KLASOWA   /   ClassQuestsPL 1.2.27
 World of Warcraft / Wrath of the Lich King 3.3.5a / build 12340
 
 INSTALACJA
@@ -61,10 +61,39 @@ WIDOKI I KOMENDY
 /klasa trener      Umiejetnosci i rangi z oferty trenerow klasowych i portali.
 /klasa inne        Warianty, serie wspolne, powtarzalne, archiwalne i ksiegi.
 /klasa start       Podstawowe zdolnosci klasy przy tworzeniu postaci.
+/klasa bron        Typy broni, bieglosc i mistrzowie broni twojej frakcji.
 /klasa raport      Podsumowanie na wlasnym czacie.
 /klasa odswiez     Sprawdz skille i dziennik, popros o aktualna historie.
 /klasa ikona       Pokaz lub ukryj ksiazke przy minimapie. Mozna ja przeciagac.
 /klasa cisza       Wylacz lub wlacz raport przy logowaniu na tej postaci.
+
+MISTRZOWIE BRONI
+
+Wpisz /klasa bron lub wybierz zakladke "Bron". Dzialaja tez /klasa bronie
+i /klasa weapons. Licznik "Bron 8/14" oznacza osiem znanych typow broni
+z czternastu, ktorych moze sie nauczyc ta klasa. Bron ma osobny licznik
+takze w /klasa raport. Nie zmienia liczby zaleglych zadan i skilli klasy.
+
+- Ustaw "Tylko braki", aby zobaczyc bron do nauki na twoim poziomie.
+  Wroc do "Cala lista", zeby zobaczyc rowniez wpisy niepewne i przyszle.
+- Wyszukaj typ broni po polsku lub angielsku, miasto albo imie mistrza.
+  Mozesz tez wpisac ID zaklecia lub bieglosci. U wojownika wyszukaj np.
+  "2H Swords", "miecze dwureczne", #202 albo #55.
+- Najedz na wiersz, aby zobaczyc koszt podstawowy i wszystkich mistrzow
+  twojej frakcji z lokalizacja. Kliknij, aby wypisac szczegoly na czacie.
+  Mistrzowie broni w miastach moga oferowac rozne typy broni.
+- "Znana" oznacza wyuczona bron, takze startowa. Bieglosc 1/400 wystarcza.
+  Poziom i limit pochodza z listy umiejetnosci. Dodatek sprawdza tez ksiege
+  zaklec i typ aktualnie zalozonej broni. Po nauce lista sie odswieza.
+- "Od poz. 20" przy Polearms oznacza, ze jest za wczesnie na nauke.
+  "Nieznany" oznacza niepelne dane. Otworz liste umiejetnosci (domyslnie K),
+  rozwin Weapon Skills i wpisz /klasa odswiez. Dodatek nie rozwija dzialow
+  postaci samodzielnie. Przy niestandardowej wersji gry zapytaj mistrza.
+- Fist Weapons (#15590) korzysta z bieglosci Unarmed. Sama walka bez broni
+  nie potwierdza nauki Fist Weapons. Atak Throw (#2764) i bieglosc Thrown
+  (#2567) sa sprawdzane oddzielnie. Dual Wield to zdolnosc klasy.
+- Lista obejmuje typy broni z oferty mistrzow w 3.3.5a. Nie obejmuje Wands,
+  Unarmed ani tarcz. Na prywatnym serwerze ceny i oferty moga sie roznic.
 
 JAK INTERPRETOWAC WYNIK
 
@@ -416,7 +445,16 @@ widac w szczegolach. Zdolnosc jest liczona tylko raz.
 W 1.2.26 wszystkie pliki dodatku korzystaja z ASCII. Wyszukiwarka nadal
 przyjmuje nazwy z polskimi znakami. Poprawiono wykrywanie pasywnych
 umiejetnosci, w tym Plate Mail (#750) oraz Mail (#8737).
+W 1.2.27 dodano zakladke "Bron" z 14 typami broni, 11 mistrzami i osobnym
+licznikiem. Wyswietlane typy zaleza od klasy, a mistrzowie od frakcji.
 Dodatek nie byl testowany w uruchomionym kliencie 3.3.5a.
+
+Bron, koszty, trenerzy i lokalizacje
+https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_world/trainer_spell.sql
+https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_world/creature_default_trainer.sql
+https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_world/creature.sql
+https://github.com/Haeniken/TrinityCore-3.3.5-data-multilang/tree/main/dbc
+SkillLineAbility, SkillRaceClassInfo oraz WorldMapArea dla wersji 3.3.5a.
 
 Indeks zadan, NPC, trenerow i rang opracowano na podstawie tabel AzerothCore
 (edycja danych do uzycia w Lua, wlasne reguly wariantow i wykluczen).

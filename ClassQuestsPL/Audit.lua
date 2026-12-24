@@ -85,6 +85,7 @@ local function key(s)
     if type(s)~="string" then return "" end
     return (string.lower(C.plain(s)):gsub("%s+"," "):match("^%s*(.-)%s*$"))
 end
+C.spellKey=key
 local function armorEvidence(aliases)
     -- Read only visible, learned skills. Never expand the player's headers.
     if GetNumSkillLines and GetSkillLineInfo then
@@ -190,7 +191,7 @@ local function knownSpells()
         return nil
     end
     if known(20154) then book[21084]=true end
-    return known,ready,evidence
+    return known,ready,evidence,names
 end
 local function seen(q,id)
     return q and q[id] and q[id]~=0
@@ -292,7 +293,7 @@ function C.audit(history,logged,pending)
     local u=unit()
     local db=C.data[u.class]
     if not db or not u.bit then return nil end
-    local known,haveSpells,evidence=knownSpells()
+    local known,haveSpells,evidence,slotNames=knownSpells()
     local log=logged or logIndex()
     pending=pending or {}
     local idx,eligible,chosen,routeScore=selectRoutes(db,u,history,log,pending)
@@ -997,6 +998,8 @@ function C.audit(history,logged,pending)
             end)
         else table.sort(page,less) end
     end
+    -- Proficiencies have a separate total. Throw and Shoot are class attacks.
+    out.pages[7],out.weapons=C.weaponPage(u,known,slotNames)
     return out
 end
 

@@ -198,7 +198,7 @@ for c,rs in pairs(races) do
     o=result(c,r,l,nil,{all=true}) assert(o.quests==0 and #o.pages[1]==0)
     if l==80 then
      C.result=result(c,r,l,{},{}); C.window:Show()
-     for idx=1,6 do
+     for idx=1,7 do
       C.select(idx)
       for j=0,C.total,8 do
        C.offset=j C.render()
@@ -211,7 +211,7 @@ for c,rs in pairs(races) do
   end
  end
 end
-print("OK: "..pairsTested.." class/race combinations, "..tests.." level profiles x 3 states, 6 UI tabs per max-level profile")
+print("OK: "..pairsTested.." class/race combinations, "..tests.." level profiles x 3 states, 7 UI tabs per max-level profile")
 
 -- Targeted cases: race transfers, alternative branches, multi-step prerequisites.
 do
@@ -3009,4 +3009,140 @@ do
  assert(not table.concat(lines,"\n"):find("[\128-\255]"))
  cmd("umiej\196\153tno\197\155ci") assert(C.page==3)
  print("Passive spell IDs, class/race rows, gear and skill updates, Polish folding OK",15,n)
+end
+
+-- Weapon Master checks use their own counters. The first six tabs remain
+-- independent of weapon training, including Throw, Shoot and Dual Wield.
+do
+ local ids={
+  WARRIOR={196,197,198,199,200,201,202,227,264,266,1180,2567,5011,15590},
+  PALADIN={196,197,198,199,200,201,202},
+  HUNTER={196,197,200,201,202,227,264,266,1180,2567,5011,15590},
+  ROGUE={196,198,201,264,266,1180,2567,5011,15590},
+  PRIEST={198,227,1180}, DEATHKNIGHT={196,197,198,199,200,201,202},
+  SHAMAN={196,197,198,199,227,1180,15590},
+  MAGE={201,227,1180}, WARLOCK={201,227,1180}, DRUID={198,199,200,227,1180,15590},
+ }
+ local skills,gear,passive,link,localized={},nil,nil,nil,nil
+ local function detect(id) return known[id] or false end
+ function GetNumQuestLogEntries() return 0,0 end
+ function GetNumSpellTabs() return 1 end
+ function GetSpellTabInfo() return "General","icon",0,2 end
+ function GetSpellName(i) if i==2 then return passive end end
+ function GetSpellInfo(id) if id==201 then return localized end end
+ function GetSpellLink(i)
+  if i==1 then return "|Hspell:6603|h[Attack]|h" end
+  if link then return "|Hspell:"..link.."|h" end
+ end
+ function GetNumSkillLines() return #skills end
+ function GetSkillLineInfo(i)
+  local z=skills[i]
+  return z[1],z.header,nil,z[2],0,0,z[3]
+ end
+ function GetInventoryItemLink(unit,i)
+  assert(unit=="player")
+  if i==16 and gear then return "item:123" end
+ end
+ function GetItemInfo() return "Bows","item:123",2,40,40,"Weapon",gear end
+ function QueryQuestsCompleted() end
+ function GetQuestsCompleted() return {[424242]=true} end
+ IsSpellKnown=detect
+ local count,checks=0,0
+ driver=nil ClassQuestsPLChar={quiet=true}
+ for _,f in ipairs(files) do dofile(f) end
+ local C=ClassQuestsPL
+ local function audit() return C.audit({},{},{}) end
+ for c,rs in pairs(races) do
+  for r in rs:gmatch("%S+") do
+   class,race,level,known,log=c,r,80,{[2764]=true,[3018]=true,[674]=true},{}
+   skills={{"Unarmed",230,400}}
+   local n=#ids[c]
+   local base=audit()
+   assert(#base.pages[7]==n and base.weapons.total==n and base.weapons.missing==n,c)
+   for _,id in ipairs(ids[c]) do
+    local v=has(base,7,id)
+    assert(v.missing and v.status=="Brakuje" and #v.giver>0)
+    assert(v.level==(id==200 and 20 or 1))
+    for city in v.giver:gmatch("[^\n]+") do
+     local alliance=city:find("Stormwind") or city:find("Exodar") or city:find("Ironforge") or city:find("Darnassus")
+     assert((not not alliance)==(side()=="Alliance"),c.." "..r.." "..city)
+    end
+    known[id]=true
+   end
+   local full=audit()
+   assert(full.weapons.learned==n and full.weapons.missing==0)
+   assert(full.abilities==base.abilities and full.quests==base.quests)
+   for _,id in ipairs(ids[c]) do
+    known[id]=nil
+    local a=audit()
+    assert(a.weapons.missing==1 and a.weapons.learned==n-1 and a.pages[7][1].id==id)
+    assert(#a.pages[1]==#base.pages[1])
+    link=id
+    assert(audit().weapons.learned==n)
+    link=nil
+    passive=has(base,7,id).title
+    assert(audit().weapons.learned==n)
+    passive=nil
+    known[id]=true
+    checks=checks+1
+   end
+   count=count+1
+  end
+ end
+ assert(count==62)
+ class,race,known,level="WARRIOR","Human",{},19
+ local a=audit()
+ assert(a.weapons.future==1 and a.weapons.missing==13 and not has(a,7,200).missing)
+ assert(has(a,7,200).status=="Od poz. 20" and has(a,7,200).detail:find("1 g"))
+ level=20 assert(audit().weapons.missing==14)
+ level=80
+ skills={{"Weapon Skills",header=true},{"Axes",1,400},{"Two-Handed Axes",99,400},
+         {"Unarmed",345,400},{"Crossbows",7,400},{"Daggers",0,0},{"Guns",15,400,header=true}}
+ a=audit()
+ assert(a.weapons.learned==3 and has(a,7,196).sub:find("1/400"))
+ assert(has(a,7,197).sub:find("99/400") and has(a,7,15590).missing)
+ assert(has(a,7,264).missing and has(a,7,5011).status=="Znana")
+ gear="Fist Weapons"
+ a=audit()
+ assert(a.weapons.learned==4 and has(a,7,15590).sub:find("Unarmed 345/400"))
+ assert(has(a,7,264).missing)
+ gear=nil
+ IsSpellKnown=nil
+ a=audit()
+ assert(a.weapons.unknown==1 and has(a,7,15590).status=="Nieznany")
+ IsSpellKnown=detect
+ skills={{"Weapon Skills",header=true},{"Skinning",200,450}}
+ a=audit()
+ assert(a.weapons.unknown==14 and a.weapons.missing==0)
+ known[196]=true assert(audit().weapons.learned==1)
+ known={}
+ localized="Schwerter"
+ skills={{"Schwerter",10,400}}
+ assert(has(audit(),7,201).status=="Znana" and has(audit(),7,202).missing)
+ localized=nil
+ skills={{"Unarmed",50,400}}
+ event("PLAYER_LOGIN") advance(1.6) event("QUEST_QUERY_COMPLETE")
+ cmd("bro\197\132")
+ assert(C.page==7 and C.total==14)
+ local function search(text,n)
+  C.window.search:SetText(text)
+  assert(C.total==n,text.." "..C.total)
+ end
+ search("Woo Ping",6) search("Sayoc",0) search("1h swords",1)
+ search("Miecze dwureczne",1) search("#43",1) search("#201",1)
+ lines={} C.window.rows[1]:fire("OnClick")
+ assert(table.concat(lines,"\n"):find("Stormwind 64, 69"))
+ C.window.flag:fire("OnClick") assert(C.total==1)
+ skills[2]={"One-Handed Swords",1,400}
+ event("SKILL_LINES_CHANGED") advance(1)
+ assert(C.total==0 and C.result.weapons.learned==1)
+ C.window.flag:fire("OnClick") assert(C.total==1)
+ assert(C.window.rows[1].entry.status=="Znana")
+ cmd("raport") assert(lines[#lines]:find("Bron 1/14",1,true))
+ for _,id in ipairs(ids.WARRIOR) do known[id]=true end
+ event("SPELLS_CHANGED") advance(1)
+ cmd("bronie") C.window.flag:fire("OnClick")
+ assert(C.total==0 and C.window.empty:GetText():find("Znasz wszystkie"))
+ assert(C.window.tabs[7].txt:GetText():find("14/14"))
+ print("Weapon checks: profiles, individual omissions, links and names",count,checks)
 end
