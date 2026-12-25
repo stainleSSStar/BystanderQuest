@@ -17,6 +17,7 @@ local seriesNames={[8921]="Dungeon Set 2 (T0.5)",[24549]="Shadowmourne",[24914]=
     [9250]="Atiesh, Greatstaff of the Guardian",[13622]="Val'anyr, Hammer of Ancient Kings",
     [12593]="Strefa startowa rycerza smierci",[14100]="Totemy szamana (Earth, Fire, Water, Air)",
     [14111]="Totemy szamana (Earth, Fire, Water, Air)"}
+for _,id in ipairs({24553,24564,24594,24595,24596,24598}) do seriesNames[id]="Quel'Delar" end
 -- Required quests that belong to no class and are not in Data.lua.
 local outside={
     [8315]="The Calling #8315  /  Geologist Larksbane, Silithus",
@@ -167,10 +168,14 @@ function C.buildChains(o,db,x)
         if rt[1] and x.routes[rt[1]]~=rt[2] and not has(rt[3],u.bit) then return "other" end
         return "mine"
     end
-    local where={}
+    -- An introduction the server insists on belongs to the series it opens. This
+    -- covers the three Brutal Armor referrals, open to the whole Horde.
+    local opens={}
+    for id,lead in pairs(C.introPrev) do
+        if x.chosen[id] and x.idx[lead] then opens[lead]=true end
+    end
     for _,v in ipairs(db.quests) do
-        local w=place(v)
-        where[v[1]]=w
+        local w=opens[v[1]] and "mine" or place(v)
         -- The other faction's copy of Dungeon Set 2 differs only in a few givers.
         local copy=w=="other" and C.dungeonSet[v[1]]
         if not copy and raceText(v[3],u.class) then table.insert(list[w],v) end
@@ -185,6 +190,7 @@ function C.buildChains(o,db,x)
     end
     local function audience(v)
         local mask=v[3]
+        if opens[v[1]] and not has(mask,u.bit) then return 690 end
         if v[10][1] then mask=common(mask,v[10][3]) or v[10][3] end
         return mask
     end
@@ -219,6 +225,7 @@ function C.buildChains(o,db,x)
         end
     end
 
+    local chains={}
     local function build(quests,w,name,noOrder)
         if w=="mine" then addContext(quests) end
         if not noOrder then quests=sorted(quests) end
@@ -272,6 +279,28 @@ function C.buildChains(o,db,x)
                 else blocked=blocked or v end
             end
         end
+        -- Some introductions are not optional: the server wants them handed in first.
+        local required={}
+        if w=="mine" and x.history then
+            for _,v in ipairs(path) do
+                local lead=C.introPrev[v[1]]
+                local r,ready=lead and rows[lead],true
+                if r and (r.status=="Wprowadzenie" or r.status=="Inna sciezka") and not rows[v[1]].done and r.level<=u.level then
+                    for _,p in ipairs(x.idx[lead][6]) do
+                        if not (x.history[p] and x.history[p]~=0) then ready=false end
+                    end
+                    if ready then
+                        required[lead]=true
+                    end
+                end
+            end
+        end
+        -- The next step is the first open one in the order shown.
+        if next(required) then
+            for _,v in ipairs(quests) do
+                if required[v[1]] or v==todo then todo=v break end
+            end
+        end
         -- Ordinary quests in front of the first class quest come first.
         if w=="mine" and x.history and not todo and blocked then
             for _,v in ipairs(quests) do
@@ -285,7 +314,7 @@ function C.buildChains(o,db,x)
             if not start and v[5]~="rep" and (w~="mine" or not v[9] or x.chosen[v[1]]) then start=v end
         end
         start=start or quests[1]
-        local group,status,color,sub,twin
+        local group,status,color,sub,twin,twinName
         local function at(prefix,v)
             local text=prefix..rows[v[1]].title
             return text.."  /  "..rows[v[1]].giver:match("^[^\n]+")
@@ -304,7 +333,13 @@ function C.buildChains(o,db,x)
                     if rt[1] and z[10][1]==rt[1] and z[10][2]==x.routes[rt[1]] and z[5]=="main" then twin=twin or z end
                 end
             end
-            if twin then sub="Droga dla: "..chain.races..".  Twoja: "..twin[4] end
+            if twin then
+                twinName=twin[4]
+                for _,c in ipairs(chains) do
+                    for _,s in ipairs(c.steps) do if c.where=="mine" and s.id==twin[1] then twinName=c.title end end
+                end
+                sub="Droga dla: "..chain.races..".  Twoja: "..twinName
+            end
             if done==#path then status,color="Ukonczone","green" end
         elseif active then
             local r=rows[active[1]]
@@ -324,6 +359,7 @@ function C.buildChains(o,db,x)
             if chain.main then status,color=done>0 and "Niedokonczone" or "Do zrobienia","orange"
             else status,color="Mozesz zrobic","blue" end
             sub=done>0 and at("Dalej: ",todo) or begin
+            if done==0 and required[todo[1]] then sub="Start: "..rows[todo[1]].giver:match("^[^\n]+") end
             -- An ordinary quest can stand before the first class quest.
             if done==0 and not start[9] and not rows[start[1]].done then
                 sub="Start: "..rows[start[1]].giver:match("^[^\n]+")
@@ -336,7 +372,7 @@ function C.buildChains(o,db,x)
                 group=chain.main and "now" or "later"
                 status="Wymaga wczesniejszych"
             elseif r.status:find("^Riding") then group="later" end
-            sub=(r.status=="Wprowadzenie" or r.status=="Powtarzalne") and begin or r.sub or begin
+            sub=(r.status=="Wprowadzenie" or r.status=="Powtarzalne" or r.status:find("^Riding")) and begin or r.sub or begin
             for _,p in ipairs(blocked[6]) do
                 if outside[p] and not (x.history[p] and x.history[p]~=0) then sub="Najpierw: "..outside[p] end
             end
@@ -378,11 +414,19 @@ function C.buildChains(o,db,x)
             local from,to=r.giver:match("^[^\n]+"),oneLine(endOf(v))
             step.title="     "..(n and not noOrder and n..". " or "-  ")..r.title
             step.sub="     "..from
-            if to and isEnd[id] and #quests>1 then step.sub="     Oddaj: "..to
-            elseif to and to~=from then step.sub=step.sub.."  ->  "..to end
+            if to and to~=from then
+                if isEnd[id] and v~=start then step.sub="     Oddaj: "..to
+                else
+                    local text=step.sub.."  ->  "..to
+                    -- The tooltip has the full places when the row is too narrow.
+                    if #text>85 then text=step.sub.."  ->  "..(to:match("^(.-)  /  ") or to) end
+                    step.sub=text
+                end
+            end
+            step.sub=step.sub:gsub("Plaguelands: The Scarlet Enclave","Scarlet Enclave")
             local mark
             if not noOrder then
-                mark=(v==start and isEnd[id] and #quests==1 and "START I KONIEC") or (v==start and "START") or (isEnd[id] and (ends>1 and "KONIEC GALEZI" or "KONIEC"))
+                mark=(v==start and isEnd[id] and "START I KONIEC") or (v==start and "START") or (isEnd[id] and (ends>1 and "KONIEC GALEZI" or "KONIEC"))
             end
             if not mark then
                 mark=not v[9] and "Zwykle zadanie" or v[5]=="lead" and "Wprowadzenie" or v[5]=="rep" and "Pomocnicze" or n and "Krok" or "Zamiennik"
@@ -396,6 +440,7 @@ function C.buildChains(o,db,x)
                 local passed=group=="done" or (target and rows[target] and (rows[target].done or rows[target].active))
                 if not v[9] then
                     if passed then step.status="Niepotrzebne" end
+                elseif required[id] then
                 elseif not n and (passed or not x.chosen[id]) and v[5]~="main" then
                     step.status,step.color=passed and "Niepotrzebne" or v[5]=="lead" and "Zamiennik" or r.status,"dim"
                 elseif not n and not x.chosen[id] then
@@ -403,6 +448,9 @@ function C.buildChains(o,db,x)
                 elseif v[5]=="extra" and todoStatus[r.status] then
                     step.status,step.color="Mozesz zrobic","blue"
                 end
+            end
+            if required[id] or w=="mine" and step.status=="Brak wpisu" then
+                step.status,step.color="Do zrobienia","orange"
             end
             chain.missing=chain.missing or r.missing
             chain.steps[#chain.steps+1]=step
@@ -425,7 +473,7 @@ function C.buildChains(o,db,x)
         if group=="old" then
             add("Zadania usuniete z gry albo bez startu w 3.3.5a. Niczego nie pominales.")
         elseif group=="other" then
-            if twin then add("Ta sama nagroda, ale droga innej rasy. Ty masz wlasna serie z zadaniem "..twin[4].." #"..twin[1]..".")
+            if twin then add("Ta sama nagroda, ale droga innej rasy. Twoja seria / "..twinName..".")
             else add("Twoja postac nie dostanie tych zadan. Niczego nie pominales.") end
         elseif group=="unknown" then add("Serwer nie przeslal jeszcze historii. Nie wiadomo, co jest oddane.")
         elseif group=="done" then add("Masz to za soba.")
@@ -451,7 +499,6 @@ function C.buildChains(o,db,x)
 
     -- Single exchanges and hand-ins are grouped by place, so that a dozen
     -- one-quest "series" do not bury the real ones.
-    local chains={}
     local function zone(v)
         local place=v[8][1] and v[8][1][2] or ""
         place=place:gsub("%s+%-?%d+, %-?%d+$","")
@@ -495,7 +542,7 @@ function C.buildChains(o,db,x)
     local function section(key,title,note,closed) return {kind="Dzial",key=key,title=title,sub=note,closed=closed,items={}} end
     local own={
         section("now2","DO ZROBIENIA TERAZ","Zadania twojej rasy i klasy, ktore zostaly do zrobienia"),
-        section("later2","CZEKA NA CIEBIE POZNIEJ","Niczego nie pominales. Seria odblokuje sie na wyzszym poziomie"),
+        section("later2","CZEKA NA CIEBIE POZNIEJ","Niczego nie pominales. Brakuje ci poziomu albo Riding"),
         section("unknown2","BRAK DANYCH","Serwer nie przeslal jeszcze historii zadan"),
         section("done2","UKONCZONE","Tego juz nie szukaj"),
     }

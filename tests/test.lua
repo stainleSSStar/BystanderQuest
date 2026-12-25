@@ -3222,6 +3222,8 @@ do
  -- Earlier blocks leave their own quest log and character behind.
  function GetNumQuestLogEntries() return #log end
  function GetQuestLogTitle(i) return "Test",55,nil,0,false,false,log[i][2],nil,log[i][1] end
+ function IsSpellKnown(id) return known[id] or known.all or false end
+ function GetNumSkillLines() return 0 end
  local function lines(o,page,only)
   C.closed={other5=false,old5=false}
   for _,c in ipairs(o.chains) do C.open[c.key]=true end
@@ -3307,6 +3309,39 @@ do
  chain=find(built("WARRIOR","Human",35,{},{},{{1719,0}}),1719)
  assert(chain.status=="W toku" and chain.sub:find("Teraz: The Affray",1,true))
  chain=find(built("SHAMAN","Tauren",80,{},{}),14100) assert(chain.title:find("^Totemy szamana"))
+ -- Following the header step by step finishes every class series, without a dead end.
+ local played=0
+ for c,rs in pairs(races) do
+  for r in rs:gmatch("%S+") do
+   local h={}
+   for turn=1,150 do
+    local now,todo
+    for _,x in ipairs(built(c,r,80,h,{all=true}).chains) do
+     if x.main and x.group=="now" and not now then
+      now=x
+      for _,v in ipairs(x.steps) do
+       if not todo and (v.status=="Do zrobienia" or v.status=="Do wyboru" or v.status=="Sprawdz wariant") then todo=v end
+      end
+     end
+     assert(not x.main or x.group~="later",c.." "..r.." "..x.title)
+    end
+    if not now then break end
+    assert(todo,c.." "..r.." stuck: "..now.title.." "..now.sub)
+    assert(turn<150 and not h[todo.id])
+    h[todo.id]=true played=played+1
+   end
+  end
+ end
+ for _,x in ipairs({{"MAGE","Human",1861,1860,"Zaldimar"},{"MAGE","Scourge",1882,1881,""},{"WARLOCK","Human",1758,1798,""}}) do
+  chain=find(built(x[1],x[2],40,{},{}),x[3])
+  assert(chain.status=="Do zrobienia" and chain.sub:find("Start: "..x[5],1,true),x[1].." "..x[2].." "..chain.status)
+  local _,lead=find(built(x[1],x[2],40,{},{}),x[4]) assert(lead.status=="Do zrobienia")
+ end
+ -- A druid without the riding skill is told so, and nothing counts as skipped.
+ chain=find(built("DRUID","NightElf",80,{},{}),10955)
+ assert(chain.group=="later" and chain.status=="Riding 300" and chain.sub:find("^Start: "))
+ chain=find(built("WARRIOR","Orc",25,{[1824]=true,[1825]=true,[1838]=true},{}),1844)
+ assert(find(built("WARRIOR","Orc",25,{},{}),1840).key and chain.sub:find("Dalej: Ula'elek",1,true))
  -- Clicking opens a series, its section closes, and other races can be found by ID.
  o=result("WARRIOR","Human",35,{},{})
  C.result=o C.window:Show() C.select(2)
@@ -3328,5 +3363,5 @@ do
  for c,db in pairs(C.data) do
   for _,v in ipairs(db.quests) do assert(v[5]=="old" or C.questEnd[v[1]] or C.introEnd[v[1]],c.." no end "..v[1]) end
  end
- print("OK: quest series",profiles,shown,series,foreign,taken)
+ print("OK: quest series",profiles,shown,series,foreign,taken,played)
 end

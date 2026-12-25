@@ -1,4 +1,4 @@
-KSIEGA KLASOWA   /   ClassQuestsPL 1.3.0
+KSIEGA KLASOWA   /   ClassQuestsPL 1.3.1
 World of Warcraft / Wrath of the Lich King 3.3.5a / build 12340
 
 INSTALACJA
@@ -83,7 +83,7 @@ po drugim. Kliknij serie, aby ja rozwinac lub zwinac. Dzialy tez sie zwijaja.
 
 Zakladka "Zadania" to serie twojej rasy i klasy:
   DO ZROBIENIA TERAZ         To pominales albo jestes w trakcie.
-  CZEKA NA CIEBIE POZNIEJ    Niczego nie pominales, masz za niski poziom.
+  CZEKA NA CIEBIE POZNIEJ    Niczego nie pominales. Brak poziomu lub Riding.
   UKONCZONE                  Masz to za soba.
 
 Zakladka "Pozostale" nie zawiera brakow:
@@ -503,6 +503,9 @@ innych ras i niedostepne. Porownano zadania, oferte trenerow i ksiegi
 z baza AzerothCore z grudnia 2026. Nie brakowalo zadnego dostepnego zadania
 ani zadnej rangi. Dodano Dual Talent Specialization. Tome of Polymorph:
 Turkey (#44811) istnieje w bazie, ale nie ma w niej zadnego zrodla.
+W 1.3.1 seria z obowiazkowym wprowadzeniem wskazuje je jako nastepny krok,
+np. Speak with Jennea przed Mirror Lake. Skrocono za dlugie wiersze.
+Krok, ktory mozesz teraz zrobic, ma stan "Do zrobienia".
 Dodatek nie byl testowany w uruchomionym kliencie 3.3.5a.
 
 Bron, koszty, trenerzy i lokalizacje

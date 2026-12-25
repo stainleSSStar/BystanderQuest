@@ -39,7 +39,7 @@ W `/klasa zadania` i `/klasa inne` zadania sa ulozone w serie, jedno po drugim. 
 | Dzial | Co oznacza |
 | --- | --- |
 | **Do zrobienia teraz** | Seria twojej rasy i klasy, ktora pominales albo jestes w trakcie |
-| **Czeka na ciebie pozniej** | Niczego nie pominales, masz za niski poziom |
+| **Czeka na ciebie pozniej** | Niczego nie pominales, brakuje ci poziomu albo Riding |
 | **Ukonczone** | Masz to za soba |
 | **Dla ciebie / ...** | Opcjonalne zadania, ksiegi i dodatki, poza licznikiem brakow |
 | **Nie dla ciebie / inne rasy** | Zadania innych ras i drugiej frakcji, z twoim odpowiednikiem, jesli istnieje |
@@ -64,6 +64,12 @@ W `/klasa inne` sa opcjonalne wierzchowce od sprzedawcow: **Argent Charger** dla
 Od wersji 1.2.26 wszystkie pliki dodatku uzywaja ASCII, aby komunikaty byly czytelne na klientach z ograniczonym zestawem znakow. Wyszukiwarka nadal przyjmuje polskie znaki.
 
 Wpisz `/klasa trener` i wybierz "Cala lista". Na wojowniku lub paladynie wyszukaj **Plate Armor** (#750), a na lowcy lub szamanie **Mail Armor** (#8737). Dodatek sprawdza rowniez nazwy pasywnych umiejetnosci w ksiedze postaci. Dla tych dwoch typow pancerza dodatkowe potwierdzenie moze pochodzic z listy wyuczonych umiejetnosci lub z zalozonego pancerza. Najedz na wpis, aby sprawdzic szczegoly.
+
+## Zmiany w 1.3.1
+
+- Seria z obowiazkowym wprowadzeniem wskazuje je jako nastepny krok, np. Speak with Jennea przed Mirror Lake (mag, warlock, wojownik Hordy).
+- Krok, ktory mozesz teraz zrobic, ma stan "Do zrobienia".
+- Skrocono za dlugie wiersze. Pelne miejsca sa po najechaniu.
 
 ## Zmiany w 1.3.0
 
@@ -101,7 +107,7 @@ Uruchom [testy](tests/test.lua) w glownym katalogu repozytorium, uzywajac interp
 lua5.1 tests/test.lua
 ```
 
-Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.3.0 przeszla testy w Lua 5.1. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
+Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.3.1 przeszla testy w Lua 5.1. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
 
 ## Licencja i zrodla
 
