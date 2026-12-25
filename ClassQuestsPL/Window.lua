@@ -39,13 +39,31 @@ local function selectButton(b,v)
         b.bg:SetTexture(.115,.155,.21,1) b.line:Hide() color(b.txt,"dim")
     end
 end
+-- A quest found by searching is described like in its series.
+local function state(v)
+    if v.step or not v.shown then return v.status,v.color end
+    return v.shown,v.shownColor
+end
 local function showDetails(b)
     local v=b.entry
     if not v then return end
+    if v.kind=="Dzial" or v.steps then
+        GameTooltip:SetOwner(b,"ANCHOR_CURSOR")
+        GameTooltip:ClearLines()
+        GameTooltip:AddLine(v.title,1,.82,.39,true)
+        if v.steps then
+            GameTooltip:AddLine("Poziom "..v.level.."   /   "..v.status.."   /   "..v.tag,.81,.88,.98,true)
+            for line in v.detail:gmatch("[^\n]+") do GameTooltip:AddLine(line,.93,.92,.87,true) end
+        else GameTooltip:AddLine(v.sub,.93,.92,.87,true) end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("Kliknij, aby rozwinac lub zwinac.",.6,.7,.79,true)
+        GameTooltip:Show()
+        return
+    end
     GameTooltip:SetOwner(b,"ANCHOR_CURSOR")
     GameTooltip:ClearLines()
-    GameTooltip:AddLine(v.title,1,.82,.39,true)
-    GameTooltip:AddLine(v.kind.."  #"..v.id.."   /   poziom "..v.level.."   /   "..v.status,.81,.88,.98,true)
+    GameTooltip:AddLine((v.title:gsub("^%s+","")),1,.82,.39,true)
+    GameTooltip:AddLine(v.kind.."  #"..v.id.."   /   poziom "..v.level.."   /   "..state(v),.81,.88,.98,true)
     if v.kind=="Trener" or (v.kind=="Bron" and not v.subIsTrainer) then
         GameTooltip:AddLine(v.sub,.86,.89,.92,true)
     end
@@ -64,8 +82,12 @@ end
 local function clickRow(b)
     local v=b.entry
     if not v then return end
-    C.say(v.title.."  #"..v.id.."  -  "..v.status)
-    if not v.subIsTrainer then C.say(v.sub) end
+    if v.kind=="Dzial" or v.steps then
+        C.toggle(v) C.render()
+        return
+    end
+    C.say(v.title:gsub("^%s+","").."  #"..v.id.."  -  "..state(v))
+    if not v.subIsTrainer then C.say((v.sub:gsub("^%s+",""))) end
     if v.detail then for line in v.detail:gmatch("[^\n]+") do C.say(line) end end
     if v.giver and (v.subIsTrainer or v.giver~=v.sub) then for line in v.giver:gmatch("[^\n]+") do C.say(line) end end
 end
@@ -100,10 +122,10 @@ local tabs={"Braki","Zadania","Z questow","Trener","Pozostale","Startowe","Bron"
 local tabWidths={82,106,108,95,115,103,83}
 local captions={
     "Brakujace skille, zadania do twojego poziomu i nauka u trenerow.",
-    "Sciezka postaci. Brak wpisu oznacza, ze serwer nie potwierdzil oddania.",
+    "Serie twojej postaci krok po kroku. Kliknij serie, aby ja rozwinac.",
     "Znajomosc umiejetnosci sprawdzana osobno od historii zadan.",
     "Najwyzsze rangi dla twojego poziomu i aktywnych talentow.",
-    "Inne warianty, zadania powtarzalne, archiwalne i dodatkowe zrodla.",
+    "Nic z tej zakladki nie jest brakiem. Dzialy mowia, co jest dla ciebie, a co dla innych ras.",
     "Podstawowe zdolnosci klasy. Wystarczy dowolna znana ranga.",
 }
 local function fold(s)
@@ -124,12 +146,13 @@ local function matches(v,phrase,id)
         end
         return tostring(v.id)==id or (v.ids and string.find(" "..v.ids.." "," "..id.." ",1,true))
     end
-    if not v.folded then v.folded=fold(v.search.." "..v.status.." "..v.sub) end
+    if not v.folded then v.folded=fold(v.search.." "..v.status.." "..(v.shown or "").." "..v.sub) end
     return string.find(v.folded,phrase,1,true)
 end
 function C.render()
     local f,o=C.window,C.result
     if not f or not f:IsShown() or not o then return end
+    if o.needChains then o.needChains() end
     local u=o.unit
     f.person:SetText(u.identity.."   /   poz. "..u.level)
     f.info:SetText(C.statusText())
@@ -143,16 +166,25 @@ function C.render()
     local filtered={}
     local phrase=fold(f.search:GetText() or ""):match("^%s*(.-)%s*$")
     local id=phrase:match("^#?(%d+)$")
-    for _,v in ipairs(data) do
-        if (not C.only or v.missing) and matches(v,phrase,id) then
-            filtered[#filtered+1]=v
+    if phrase=="" and o.tree[C.page] then
+        filtered=C.treeLines(o,C.page,C.only)
+    else
+        for _,v in ipairs(data) do
+            if (not C.only or v.missing) and matches(v,phrase,id) then
+                filtered[#filtered+1]=v
+            end
+        end
+        if C.page==5 then
+            for _,v in ipairs(o.foreign) do
+                if matches(v,phrase,id) then filtered[#filtered+1]=v end
+            end
         end
     end
     C.total=#filtered
     local lastPage=math.floor(math.max(0,C.total-1)/N)*N
     C.offset=math.max(0,math.min(C.offset,lastPage))
     for i,b in ipairs(f.tabs) do
-        b.txt:SetText(tabs[i].."  "..(i==7 and (w.learned.."/"..w.total) or #o.pages[i]))
+        b.txt:SetText(tabs[i].."  "..(i==7 and (w.learned.."/"..w.total) or i==5 and o.optional or #o.pages[i]))
         selectButton(b,C.page==i)
     end
     f.flag.txt:SetText(C.only and "Tylko braki" or "Cala lista")
@@ -182,10 +214,14 @@ function C.render()
         b.entry=v
         if v then
             local texture=v.icon or (v.kind=="Quest" and "Interface\\Icons\\INV_Misc_Scroll_03" or "Interface\\Icons\\INV_Misc_Book_09")
+            if v.kind=="Dzial" then texture=v.isClosed and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up"
+            elseif v.steps then texture=C.open[v.key] and "Interface\\Buttons\\UI-MinusButton-Up" or "Interface\\Buttons\\UI-PlusButton-Up" end
             b.icon:SetTexture(texture)
+            color(b.name,v.kind=="Dzial" and "gold" or "white")
             b.name:SetText(v.title) b.level:SetText(v.level)
-            b.desc:SetText(v.sub) b.tag:SetText(v.kind.."  #"..v.id)
-            b.status:SetText(v.status) color(b.status,v.color)
+            b.desc:SetText(v.sub) b.tag:SetText(v.tag or v.kind.."  #"..v.id)
+            local status,shade=state(v)
+            b.status:SetText(status) color(b.status,shade)
             b:Show()
             if GameTooltip:IsOwned(b) then showDetails(b) end
         else

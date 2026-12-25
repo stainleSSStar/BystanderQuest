@@ -101,9 +101,10 @@ advance(64) assert(calls==3)
 history[1719]=true
 function GetQuestsCompleted() return history end
 event("QUEST_QUERY_COMPLETE") no(C.result,1,1719)
-cmd("zadania") C.window.next:fire("OnClick") assert(C.offset>0)
+cmd("zadania") for _,c in ipairs(C.result.chains) do C.open[c.key]=true end C.render()
+C.window.next:fire("OnClick") assert(C.offset>0)
 C.window.prev:fire("OnClick") assert(C.offset==0)
-C.window:fire("OnMouseWheel",-1) assert(C.offset==3)
+C.window:fire("OnMouseWheel",-1) assert(C.offset==3) C.open={} C.render()
 known[12294]=true event("ACTIVE_TALENT_GROUP_CHANGED") advance(1)
 has(C.result,4,47486)
 known[12294]=nil event("ACTIVE_TALENT_GROUP_CHANGED") advance(1)
@@ -405,6 +406,7 @@ do
  cmd("start")
  assert(C.total==4 and C.page==6 and has(C.result,6,107) and has(C.result,6,2764))
  cmd("zadania")
+ for _,c in ipairs(C.result.chains) do C.open[c.key]=true end C.render()
  local before=C.total
  assert(before>16 and before%8~=0)
  for j=1,math.floor((before-1)/8) do
@@ -911,7 +913,12 @@ do
   local function filtered(page)
    C.select(page)
    C.window.flag:fire("OnClick")
-   return C.total
+   if page~=2 then return C.total end
+   for _,c in ipairs(C.result.chains) do C.open[c.key]=true end
+   local n=0
+   for _,v in ipairs(C.treeLines(C.result,2,true)) do if v.step then n=n+1 end end
+   C.open={}
+   return n
   end
   assert(filtered(2)==nq and filtered(4)==tonumber(t))
   assert(filtered(3)==C.result.skills and filtered(6)==C.result.start)
@@ -3207,4 +3214,119 @@ do
  local toc=io.open("ClassQuestsPL/ClassQuestsPL.toc"):read("*a"):match("## Version: (%S+)")
  assert(io.open("ClassQuestsPL/Instrukcja.txt"):read("*l"):find(toc,1,true))
  print("OK: riding tiers, skipped tome steps, vendor mounts, shaman repeatable giver")
+end
+
+-- Quest series: every quest once, in order, and a clear answer who it is for.
+do
+ local profiles,shown,series,foreign,taken=0,0,0,0,0
+ -- Earlier blocks leave their own quest log and character behind.
+ function GetNumQuestLogEntries() return #log end
+ function GetQuestLogTitle(i) return "Test",55,nil,0,false,false,log[i][2],nil,log[i][1] end
+ local function lines(o,page,only)
+  C.closed={other5=false,old5=false}
+  for _,c in ipairs(o.chains) do C.open[c.key]=true end
+  local out=C.treeLines(o,page,only)
+  C.open,C.closed={},{}
+  return out
+ end
+ local function built(...) local o=result(...) if o.needChains then o.needChains() end return o end
+ for c,rs in pairs(races) do
+  for r in rs:gmatch("%S+") do
+   local bit=C.races[r]
+   for _,lv in ipairs({c=="DEATHKNIGHT" and 55 or 1,45,80}) do
+    if c~="DEATHKNIGHT" or lv>=55 then
+     profiles=profiles+1
+     local o=built(c,r,lv,{},{all=true})
+     local at,copies={},{}
+     for _,page in ipairs({2,5}) do
+      for i,v in ipairs(lines(o,page)) do
+       if v.steps then series=series+1 assert(v.status and v.color and v.sub~="" and v.detail:find("Dla kogo / ",1,true))
+       elseif v.step then
+        shown=shown+1
+        assert(v.sub and v.status and v.tag and v.color,c.." "..r.." "..v.id)
+        if o.tracked[v.id] and o.tracked[v.id][5]~="context" then
+         assert(not at[v.id],c.." "..r.." twice "..v.id)
+        end
+        at[v.id]={page,i}
+       end
+      end
+     end
+     -- Nothing visible on the flat lists may be lost in the series.
+     for _,page in ipairs({2,5}) do
+      for _,v in ipairs(o.pages[page]) do
+       if v.kind=="Quest" and not C.dungeonSet[v.id] then assert(at[v.id],c.." "..r.." lost "..v.id) end
+      end
+     end
+     local only={}
+     for _,v in ipairs(lines(o,2,true)) do if v.step then only[v.id]=true end end
+     for _,v in ipairs(o.pages[2]) do assert((only[v.id] or false)==v.missing,c.." "..r.." missing "..v.id) end
+     for _,chain in ipairs(o.chains) do
+      local pos={}
+      for i,v in ipairs(chain.steps) do pos[v.id]=i end
+      for _,v in ipairs(chain.steps) do
+       local q=o.tracked[v.id]
+       for _,p in ipairs(q and q[6] or {}) do
+        p=math.abs(p)
+        -- Either of two previous quests may open a step, all shown ones stand before it.
+        if pos[p] and pos[v.id] then assert(pos[p]<pos[v.id],c.." "..r.." order "..p.." "..v.id) end
+       end
+       if chain.where=="other" then
+        foreign=foreign+1
+        assert(v.status=="Nie dla ciebie" and not v.missing,c.." "..r.." "..v.id)
+       elseif chain.where=="mine" and q and q[5]=="main" then
+        assert(q[3]==0 or q[3]%(2*bit)>=bit,c.." "..r.." foreign quest "..v.id)
+       end
+      end
+     end
+    end
+   end
+   -- Everything handed in: nothing is left to do in the class series.
+   local h={}
+   for _,v in ipairs(C.data[c].quests) do h[v[1]]=true end
+   for _,v in ipairs(C.data[c].context) do h[v[1]]=true end
+   for _,chain in ipairs(built(c,r,80,h,{all=true}).chains) do
+    if chain.main then taken=taken+1 assert(chain.status=="Ukonczone",c.." "..r.." "..chain.title.." "..chain.status) end
+   end
+   for _,chain in ipairs(built(c,r,80,nil,{all=true}).chains) do
+    assert(chain.where~="mine" or chain.status=="Bez danych")
+   end
+  end
+ end
+ local function find(o,id)
+  for _,chain in ipairs(o.chains) do for _,v in ipairs(chain.steps) do if v.id==id then return chain,v end end end
+ end
+ local o=built("WARRIOR","Human",35,{[1718]=true},{})
+ local chain,step=find(o,1719)
+ assert(chain.title=="The Islander -> Whirlwind Weapon" and chain.status=="Niedokonczone" and chain.tag=="oddane 1 z 6")
+ assert(chain.sub:find("Dalej: The Affray",1,true) and chain.detail:find("KONIEC / Whirlwind Weapon #1792",1,true))
+ assert(chain.detail:find("Berserker Stance, Intercept",1,true) and step.title:find("2. The Affray",1,true))
+ chain=find(o,8423) assert(chain.group=="later" and chain.status=="Od poz. 50")
+ chain=find(o,1679)
+ assert(chain.where=="other" and chain.races=="Dwarf, Gnome" and chain.sub:find("Twoja: A Warrior's Training",1,true))
+ chain=find(o,1824) assert(chain.races=="Horda" and chain.group=="other")
+ chain=find(built("WARRIOR","Human",35,{},{},{{1719,0}}),1719)
+ assert(chain.status=="W toku" and chain.sub:find("Teraz: The Affray",1,true))
+ chain=find(built("SHAMAN","Tauren",80,{},{}),14100) assert(chain.title:find("^Totemy szamana"))
+ -- Clicking opens a series, its section closes, and other races can be found by ID.
+ o=result("WARRIOR","Human",35,{},{})
+ C.result=o C.window:Show() C.select(2)
+ local n=C.total
+ assert(C.window.rows[1].entry.kind=="Dzial" and C.window.rows[2].entry.steps)
+ C.window.rows[2]:fire("OnEnter") C.window.rows[2]:fire("OnClick") assert(C.total==n+#C.window.rows[2].entry.steps)
+ C.window.rows[3]:fire("OnEnter") C.window.rows[3]:fire("OnClick")
+ C.window.rows[2]:fire("OnClick") assert(C.total==n)
+ C.window.rows[1]:fire("OnClick") assert(C.total<n) C.window.rows[1]:fire("OnClick") assert(C.total==n)
+ C.select(5) C.window.search:SetText("#1498")
+ assert(C.total==1 and C.window.rows[1].entry.status=="Nie dla ciebie") C.window:Hide()
+ function GetNumTalentGroups() return 1 end
+ assert(has(result("MAGE","Human",40,{},{}),5,63624).status=="Nieznana / opcja")
+ assert(has(result("MAGE","Human",39,{},{}),5,63624).status=="Od poz. 40")
+ function GetNumTalentGroups() return 2 end
+ assert(has(result("MAGE","Human",40,{},{}),5,63624).status=="Znana")
+ GetNumTalentGroups=nil
+ -- A turn-in NPC for every quest that can still be done.
+ for c,db in pairs(C.data) do
+  for _,v in ipairs(db.quests) do assert(v[5]=="old" or C.questEnd[v[1]] or C.introEnd[v[1]],c.." no end "..v[1]) end
+ end
+ print("OK: quest series",profiles,shown,series,foreign,taken)
 end

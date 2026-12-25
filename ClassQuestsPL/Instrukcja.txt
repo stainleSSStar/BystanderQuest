@@ -1,4 +1,4 @@
-KSIEGA KLASOWA   /   ClassQuestsPL 1.2.28
+KSIEGA KLASOWA   /   ClassQuestsPL 1.3.0
 World of Warcraft / Wrath of the Lich King 3.3.5a / build 12340
 
 INSTALACJA
@@ -59,7 +59,7 @@ WIDOKI I KOMENDY
 /klasa zadania     Wybrana sciezka, w tym oddane i przyszle zadania.
 /klasa skille      Tylko umiejetnosci powiazane z zadaniami.
 /klasa trener      Umiejetnosci i rangi z oferty trenerow klasowych i portali.
-/klasa inne        Warianty, serie wspolne, powtarzalne, archiwalne, ksiegi
+/klasa inne        Opcjonalne serie, zadania innych ras, archiwalne, ksiegi
                    i opcjonalne wierzchowce klasowe.
 /klasa start       Podstawowe zdolnosci klasy przy tworzeniu postaci.
 /klasa bron        Typy broni, bieglosc i mistrzowie broni twojej frakcji.
@@ -67,6 +67,37 @@ WIDOKI I KOMENDY
 /klasa odswiez     Sprawdz skille i dziennik, popros o aktualna historie.
 /klasa ikona       Pokaz lub ukryj ksiazke przy minimapie. Mozna ja przeciagac.
 /klasa cisza       Wylacz lub wlacz raport przy logowaniu na tej postaci.
+
+SERIE ZADAN
+
+Zakladki "Zadania" i "Pozostale" pokazuja zadania ulozone w serie, jedno
+po drugim. Kliknij serie, aby ja rozwinac lub zwinac. Dzialy tez sie zwijaja.
+
+- W wierszu serii widzisz, ile zadan oddales i gdzie jest nastepny krok.
+  Po najechaniu zobaczysz START, KONIEC, nagrody i dla kogo jest seria.
+- W rozwinieciu kroki sa ponumerowane. START to pierwszy krok, KONIEC
+  ostatni. KONIEC GALEZI oznacza, ze seria rozdziela sie i ma kilka koncow.
+- "Zamiennik" i "Wprowadzenie" to opcjonalne wejscia. Wystarczy jedno.
+  "Pomocnicze" przydaje sie np. po utracie przedmiotu. "Zwykle zadanie" nie
+  jest klasowe, ale otwiera serie. "Niepotrzebne" mozesz juz zignorowac.
+
+Zakladka "Zadania" to serie twojej rasy i klasy:
+  DO ZROBIENIA TERAZ         To pominales albo jestes w trakcie.
+  CZEKA NA CIEBIE POZNIEJ    Niczego nie pominales, masz za niski poziom.
+  UKONCZONE                  Masz to za soba.
+
+Zakladka "Pozostale" nie zawiera brakow:
+  DLA CIEBIE / ...           Opcjonalne zadania, ksiegi i wierzchowce.
+  NIE DLA CIEBIE / INNE RASY Zadania innych ras i drugiej frakcji. Jesli to
+                             inna droga po te sama nagrode, wiersz podaje
+                             twoj odpowiednik.
+  NIEDOSTEPNE W 3.3.5a       Zadania archiwalne. Nie szukaj ich w grze.
+Liczba przy nazwie zakladki to opcjonalne serie dostepne dla ciebie teraz.
+
+Przy wyszukiwaniu lista jest plaska. Zadanie innej rasy tez znajdziesz po
+nazwie lub ID, a po najechaniu zobaczysz jego serie, krok i rasy.
+W "Pozostalych" jest tez Dual Talent Specialization, czyli drugi zestaw
+talentow. Kupisz go od poziomu 40 w rozmowie z trenerem klasy.
 
 MISTRZOWIE BRONI
 
@@ -466,6 +497,12 @@ W 1.2.28 dodano Apprentice Riding dla paladyna i warlocka oraz Expert
 Riding dla druida. Usunieto falszywe braki #1642 i #1646 u paladyna.
 Dodano dwa opcjonalne wierzchowce klasowe. Poprawiono zleceniodawce,
 frakcje, wymaganie i typ zadania szamana #7669.
+W 1.3.0 zadania ulozono w rozwijane serie z poczatkiem i koncem. Dodano
+NPC, u ktorych oddaje sie zadania, oraz podzial na zadania twojej rasy,
+innych ras i niedostepne. Porownano zadania, oferte trenerow i ksiegi
+z baza AzerothCore z grudnia 2026. Nie brakowalo zadnego dostepnego zadania
+ani zadnej rangi. Dodano Dual Talent Specialization. Tome of Polymorph:
+Turkey (#44811) istnieje w bazie, ale nie ma w niej zadnego zrodla.
 Dodatek nie byl testowany w uruchomionym kliencie 3.3.5a.
 
 Bron, koszty, trenerzy i lokalizacje
@@ -488,6 +525,7 @@ https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_wo
 Porownanie identyfikatorow, klas, wariantow i nagrod
 https://github.com/Questie/QuestieDB
 https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_world/creature_questender.sql
+https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_world/gameobject_questender.sql
 https://github.com/azerothcore/azerothcore-wotlk/blob/master/data/sql/base/db_world/quest_template_addon.sql
 https://github.com/azerothcore/azerothcore-wotlk/blob/master/src/server/game/Entities/Player/PlayerQuest.cpp
 https://warcraft.wiki.gg/wiki/Burning_Blood_%28quest%29

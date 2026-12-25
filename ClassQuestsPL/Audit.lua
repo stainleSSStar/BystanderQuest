@@ -306,7 +306,7 @@ local function selectRoutes(db,u,q,log,pending)
         chosen[id]=not not (log[id] or (fits(v) and
             (not rt[1] or routes[rt[1]]==rt[2]) and (v[7]==0 or groups[v[7]][2]==id)))
     end
-    return idx,eligible,chosen,score
+    return idx,eligible,chosen,score,routes
 end
 
 function C.audit(history,logged,pending)
@@ -316,7 +316,7 @@ function C.audit(history,logged,pending)
     local known,haveSpells,evidence,slotNames=knownSpells()
     local log=logged or logIndex()
     pending=pending or {}
-    local idx,eligible,chosen,routeScore=selectRoutes(db,u,history,log,pending)
+    local idx,eligible,chosen,routeScore,routes=selectRoutes(db,u,history,log,pending)
     -- Resolve faction-specific steps before linking the common parts.
     local setPath={}
     for _,v in ipairs(db.quests) do
@@ -833,6 +833,18 @@ function C.audit(history,logged,pending)
                 ids=tostring(item),search=tag..title.." "..base.." "..book.." "..id.." "..item})
         end
     end
+    -- Bought from a class trainer through a dialogue, so it is on no trainer's list.
+    if GetNumTalentGroups then
+        local learned=(tonumber(GetNumTalentGroups()) or 1)>1
+        local status,color=missingStatus(learned,u.level<40 and 40)
+        if not learned and u.level>=40 then status,color="Nieznana / opcja","blue" end
+        keep(extras,{kind="Dodatek",id=63624,level=40,title="Dual Talent Specialization",
+            icon="Interface\\Icons\\INV_Misc_Book_09",sub="Trener klasowy / opcja w rozmowie",
+            detail="Drugi zestaw talentow. Od poziomu 40 za 1000 sztuk zlota u trenera swojej klasy.\n"
+                .."Wybierasz go w rozmowie z trenerem, a nie na liscie umiejetnosci. Poza licznikiem brakow.",
+            status=status,color=color,depth=0,prio=6,missing=false,
+            search="dual talent specialization drugi zestaw talentow spec 63624"})
+    end
     local missingStart={}
     for _,skill in ipairs(db.initial) do
         local id,base,ranks,lv,passive=unpack(skill)
@@ -1032,6 +1044,12 @@ function C.audit(history,logged,pending)
                 return a.id<b.id
             end)
         else table.sort(page,less) end
+    end
+    -- Series are only needed on screen, and this runs on every quest log event.
+    out.needChains=function()
+        out.needChains=nil
+        C.buildChains(out,db,{history=history,log=log,pending=pending,chosen=chosen,routes=routes,
+            idx=idx,givers=givers,info=info})
     end
     -- Proficiencies have a separate total. Throw and Shoot are class attacks.
     out.pages[7],out.weapons=C.weaponPage(u,known,slotNames)

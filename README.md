@@ -23,7 +23,7 @@ Jesli pobierasz cale repozytorium przez **Code -> Download ZIP**, skopiuj do gry
 | `/klasa skille` | Umiejetnosci powiazane z zadaniami |
 | `/klasa trener` | Dostepne rangi i wymagania trenerow klasowych oraz trenerow portali |
 | `/klasa start` | Umiejetnosci startowe |
-| `/klasa inne` | Pozostale warianty, zadania powtarzalne, serie archiwalne, ksiegi i wierzchowce klasowe |
+| `/klasa inne` | Opcjonalne serie dla ciebie, zadania innych ras, zadania niedostepne, ksiegi i wierzchowce klasowe |
 | `/klasa bron` | Znane i brakujace typy broni oraz mistrzow broni twojej frakcji |
 | `/klasa raport` | Podsumowanie na wlasnym czacie |
 | `/klasa odswiez` | Ponowny odczyt ksiegi, dziennika i historii zadan |
@@ -31,6 +31,19 @@ Jesli pobierasz cale repozytorium przez **Code -> Download ZIP**, skopiuj do gry
 Na wojowniku wpisz `/klasa skille`, wybierz "Cala lista" i wyszukaj `#1719`. Zobaczysz **Berserker Stance** oraz **Intercept**. W zakladce "Zadania" wyszukaj `#2458`, aby odnalezc zadanie **The Affray**. Najedz na wynik, aby zobaczyc szczegoly.
 
 Dodatek sprawdza historie zadan i znajomosc umiejetnosci osobno. "Brak wpisu" oznacza, ze serwer nie potwierdzil oddania zadania. Znak `?` wskazuje na brak danych do obliczenia wyniku. Poczekaj na wczytanie postaci, rozwin dziennik i uzyj `/klasa odswiez`.
+
+## Serie zadan
+
+W `/klasa zadania` i `/klasa inne` zadania sa ulozone w serie, jedno po drugim. Kliknij serie, aby ja rozwinac. Zobaczysz ponumerowane kroki, **START**, **KONIEC** oraz NPC, u ktorych zaczynasz i oddajesz kazde zadanie.
+
+| Dzial | Co oznacza |
+| --- | --- |
+| **Do zrobienia teraz** | Seria twojej rasy i klasy, ktora pominales albo jestes w trakcie |
+| **Czeka na ciebie pozniej** | Niczego nie pominales, masz za niski poziom |
+| **Ukonczone** | Masz to za soba |
+| **Dla ciebie / ...** | Opcjonalne zadania, ksiegi i dodatki, poza licznikiem brakow |
+| **Nie dla ciebie / inne rasy** | Zadania innych ras i drugiej frakcji, z twoim odpowiednikiem, jesli istnieje |
+| **Niedostepne w 3.3.5a** | Zadania archiwalne, nie szukaj ich w grze |
 
 ## Mistrzowie broni
 
@@ -52,6 +65,14 @@ Od wersji 1.2.26 wszystkie pliki dodatku uzywaja ASCII, aby komunikaty byly czyt
 
 Wpisz `/klasa trener` i wybierz "Cala lista". Na wojowniku lub paladynie wyszukaj **Plate Armor** (#750), a na lowcy lub szamanie **Mail Armor** (#8737). Dodatek sprawdza rowniez nazwy pasywnych umiejetnosci w ksiedze postaci. Dla tych dwoch typow pancerza dodatkowe potwierdzenie moze pochodzic z listy wyuczonych umiejetnosci lub z zalozonego pancerza. Najedz na wpis, aby sprawdzic szczegoly.
 
+## Zmiany w 1.3.0
+
+- Zadania sa ulozone w rozwijane serie z poczatkiem, koncem i nastepnym krokiem.
+- Zakladka "Pozostale" oddziela zadania dla ciebie od zadan innych ras i niedostepnych.
+- Dodano NPC, u ktorych oddaje sie zadania.
+- Dodano Dual Talent Specialization jako opcje od poziomu 40.
+- Porownano wszystkie zadania klasowe, oferte trenerow i ksiegi z aktualna baza AzerothCore. Nie brakowalo zadnego dostepnego zadania ani rangi.
+
 ## Zmiany w 1.2.28
 
 - Dodano Apprentice Riding dla paladyna i warlocka oraz Expert Riding dla druida.
@@ -67,7 +88,9 @@ Pliki w [ClassQuestsPL](ClassQuestsPL) sa gotowe do uruchomienia w grze bez komp
 | --- | --- |
 | [ClassQuestsPL.toc](ClassQuestsPL/ClassQuestsPL.toc) | Wersja interfejsu, ustawienia postaci i kolejnosc ladowania |
 | [Data.lua](ClassQuestsPL/Data.lua) | Baza zadan, NPC, zaklec i rang |
+| [Ends.lua](ClassQuestsPL/Ends.lua) | NPC, u ktorych oddaje sie zadania |
 | [Audit.lua](ClassQuestsPL/Audit.lua) | Dobor sciezki postaci, wykrywanie brakow i liczniki |
+| [Chains.lua](ClassQuestsPL/Chains.lua) | Serie zadan, kolejnosc krokow i podzial wedlug ras |
 | [Weapons.lua](ClassQuestsPL/Weapons.lua) | Bieglosci, mistrzowie broni i dostepnosc dla klas |
 | [Window.lua](ClassQuestsPL/Window.lua) | Okno, wyszukiwanie i podpowiedzi |
 | [Events.lua](ClassQuestsPL/Events.lua) | Zdarzenia gry, historia zadan i komendy |
@@ -78,7 +101,7 @@ Uruchom [testy](tests/test.lua) w glownym katalogu repozytorium, uzywajac interp
 lua5.1 tests/test.lua
 ```
 
-Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.2.28 przeszla testy w Lua 5.1.5. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
+Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.3.0 przeszla testy w Lua 5.1. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
 
 ## Licencja i zrodla
 
