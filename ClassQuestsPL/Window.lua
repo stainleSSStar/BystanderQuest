@@ -213,10 +213,11 @@ function C.render()
         local v=filtered[C.offset+i]
         b.entry=v
         if v then
-            local texture=v.icon or (v.kind=="Quest" and "Interface\\Icons\\INV_Misc_Scroll_03" or "Interface\\Icons\\INV_Misc_Book_09")
+            local texture=v.icon or (v.kind=="Quest" and "Interface\\Icons\\INV_Scroll_03" or "Interface\\Icons\\INV_Misc_Book_09")
             if v.kind=="Dzial" then texture=v.isClosed and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up"
             elseif v.steps then texture=C.open[v.key] and "Interface\\Buttons\\UI-MinusButton-Up" or "Interface\\Buttons\\UI-PlusButton-Up" end
-            b.icon:SetTexture(texture)
+            -- A missing file would leave the icon of the previous entry.
+            b.icon:SetTexture(nil) b.icon:SetTexture(texture)
             color(b.name,v.kind=="Dzial" and "gold" or "white")
             b.name:SetText(v.title) b.level:SetText(v.level)
             b.desc:SetText(v.sub) b.tag:SetText(v.tag or v.kind.."  #"..v.id)

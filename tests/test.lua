@@ -101,6 +101,43 @@ advance(64) assert(calls==3)
 history[1719]=true
 function GetQuestsCompleted() return history end
 event("QUEST_QUERY_COMPLETE") no(C.result,1,1719)
+-- The client keeps the previous texture when a file does not exist.
+-- Files used by the rows, checked against the icon tables of 3.3.5a.
+do
+ local exists={["Interface\\Icons\\INV_Scroll_03"]=true,["Interface\\Icons\\INV_Misc_Book_09"]=true,
+  ["Interface\\Buttons\\UI-PlusButton-Up"]=true,["Interface\\Buttons\\UI-MinusButton-Up"]=true,icon=true}
+ for _,b in ipairs(C.window.rows) do
+  b.icon.SetTexture=function(self,t) if t==nil then self.file=nil elseif exists[t] then self.file=t end end
+ end
+ local function check(where)
+  for i,b in ipairs(C.window.rows) do local v=b.entry
+   if v then
+    local want=v.icon or v.kind=="Quest" and "Interface\\Icons\\INV_Scroll_03" or "Interface\\Icons\\INV_Misc_Book_09"
+    if v.kind=="Dzial" then want="Interface\\Buttons\\UI-"..(v.isClosed and "Plus" or "Minus").."Button-Up"
+    elseif v.steps then want="Interface\\Buttons\\UI-"..(C.open[v.key] and "Minus" or "Plus").."Button-Up" end
+    assert(b.icon.file==want,where..": row "..i.." shows "..tostring(b.icon.file).." instead of "..want)
+   end
+  end
+ end
+ local quests=0
+ for _,page in ipairs({2,5,2,1,3,4,6,7,5}) do
+  C.select(page)
+  for _,c in ipairs(C.result.chains) do C.open[c.key]=true end C.render() check("page "..page)
+  for _=1,12 do C.window:fire("OnMouseWheel",-1) check("down "..page)
+   for _,b in ipairs(C.window.rows) do if b.entry and b.entry.kind=="Quest" and not b.entry.steps then quests=quests+1 end end
+  end
+  for _=1,12 do C.window:fire("OnMouseWheel",1) check("up "..page) end
+  assert(C.offset==0)
+ end
+ assert(quests>20)
+ -- even an unknown file never shows the icon of another entry
+ C.select(4)
+ local first=C.window.rows[1]
+ assert(first.entry) first.icon.file="previous" first.entry.icon="missing file" C.render()
+ assert(first.entry.icon=="missing file" and first.icon.file==nil)
+ C.open={}
+end
+C.rebuild()
 cmd("zadania") for _,c in ipairs(C.result.chains) do C.open[c.key]=true end C.render()
 C.window.next:fire("OnClick") assert(C.offset>0)
 C.window.prev:fire("OnClick") assert(C.offset==0)

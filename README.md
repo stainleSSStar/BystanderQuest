@@ -65,6 +65,10 @@ Od wersji 1.2.26 wszystkie pliki dodatku uzywaja ASCII, aby komunikaty byly czyt
 
 Wpisz `/klasa trener` i wybierz "Cala lista". Na wojowniku lub paladynie wyszukaj **Plate Armor** (#750), a na lowcy lub szamanie **Mail Armor** (#8737). Dodatek sprawdza rowniez nazwy pasywnych umiejetnosci w ksiedze postaci. Dla tych dwoch typow pancerza dodatkowe potwierdzenie moze pochodzic z listy wyuczonych umiejetnosci lub z zalozonego pancerza. Najedz na wpis, aby sprawdzic szczegoly.
 
+## Zmiany w 1.3.2
+
+- Ikony na liscie nie powielaja sie po przewijaniu i zmianie zakladki.
+
 ## Zmiany w 1.3.1
 
 - Seria z obowiazkowym wprowadzeniem wskazuje je jako nastepny krok, np. Speak with Jennea przed Mirror Lake (mag, warlock, wojownik Hordy).
@@ -107,7 +111,7 @@ Uruchom [testy](tests/test.lua) w glownym katalogu repozytorium, uzywajac interp
 lua5.1 tests/test.lua
 ```
 
-Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.3.1 przeszla testy w Lua 5.1. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
+Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.3.2 przeszla testy w Lua 5.1. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
 
 ## Licencja i zrodla
 
