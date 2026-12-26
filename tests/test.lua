@@ -364,8 +364,9 @@ do
       for i=j,#chain do k[-chain[i][1]]=true end
       if id==21084 then k[-20154]=true end
       -- A higher riding tier implies the lower one.
-      if id==33388 then k[-33391],k[-34090],k[-34091]=true,true,true end
-      if id==34090 then k[-34091]=true end
+      for tier,spell in ipairs({33388,33391,34090,34091}) do
+       if id==spell then for i=tier+1,4 do k[-({33388,33391,34090,34091})[i]]=true end end
+      end
       local test=result(c,r,step[2],hist,k)
       local found
       local top=j
@@ -383,7 +384,7 @@ do
    end
   end
  end
- assert(trained==2025,trained)
+ assert(trained==2070,trained)
  print("OK: single omissions: "..checkedQ.." character quests, "..checked.." starting/quest abilities and "..trained.." class trainer entries")
 end
 
@@ -618,7 +619,7 @@ do
  end
  local distinct=0
  for _ in pairs(contexts) do distinct=distinct+1 end
- assert(distinct==12 and checked==525)
+ assert(distinct==12 and checked==635,checked)
  print("OK: "..checked.." main quest chains checked for cycles/unknown IDs, "..distinct.." named external prerequisites and limited-time steps")
 end
 do
@@ -1833,7 +1834,7 @@ do
  end
  local n=0 for _ in pairs(distinct) do n=n+1 end
  print("OK: both directions of quest links",profiles,edges,n)
- assert(profiles==62 and edges==7955 and n==382)
+ assert(profiles==62 and edges==10189 and n==382,edges.." "..n)
 end
 -- Two flight ranks in the same family. The level for the Swift quest
 -- differs from the trainer. Absence of both forms still means one alert.
@@ -1849,8 +1850,8 @@ do
       local trainer=rank==0 and l>=60 and ride>=150 or rank==1 and l>=71 and ride>=300
       local quest=l>=70 and ride>=300 and rank<2
       local n=(quest or trainer) and 1 or 0
-      -- Journeyman without Expert Riding also owes the trainer visit for it.
-      local expert=(l>=60 and ride==150) and 1 or 0
+      -- Every riding rank below the tier owes its own trainer visit.
+      local expert=(l>=40 and ride<150 and 1 or 0)+(l>=60 and ride<225 and 1 or 0)+(l>=70 and ride<300 and 1 or 0)
       assert(a.abilities==n+expert and a.atTrainer==(trainer and 1 or 0)+expert and a.skills==(quest and 1 or 0),
         r.." "..l.." "..ride.." "..rank.." "..a.abilities)
       if quest then
@@ -3207,8 +3208,9 @@ do
   end
  end
  o=result("DRUID","Tauren",60,{},{[33391]=true}) assert(has(o,1,34090).missing)
+ -- Every missing rank counts. A rank with a missing one before it says so.
  o=result("DRUID","Tauren",60,{},{})
- no(o,1,34090) assert(has(o,4,34090).status=="Riding")
+ assert(has(o,1,34090).status=="Warunek nauki" and has(o,1,34090).sub:find("#33391",1,true))
  no(result("DRUID","Tauren",60,{},{[34091]=true}),1,34090)
  -- The skill list alone also proves the tier.
  local count,info=GetNumSkillLines,GetSkillLineInfo
@@ -3401,4 +3403,105 @@ do
   for _,v in ipairs(db.quests) do assert(v[5]=="old" or C.questEnd[v[1]] or C.introEnd[v[1]],c.." no end "..v[1]) end
  end
  print("OK: quest series",profiles,shown,series,foreign,taken,played)
+end
+
+-- Riding belongs to every character: five ranks, a trainer for the race and
+-- faction, and the quests that lead there.
+do
+ local S={33388,33391,34090,34091,54197}
+ local need={20,40,60,70,77}
+ local races={
+  Human={14079,"Randal Hunter"},Dwarf={14083,"Ultham Ironhorn"},NightElf={14085,"Jartsam"},
+  Gnome={14084,"Binjy Featherwhistle"},Draenei={14082,"Aalun"},Orc={14086,"Kildar"},
+  Scourge={14089,"Velma Warnam"},Tauren={14087,"Kar Stormsinger"},Troll={14088,"Xar'Ti"},BloodElf={14081,"Perascamin"},
+ }
+ local play={WARRIOR="Human Dwarf NightElf Gnome Draenei Orc Scourge Tauren Troll",PALADIN="Human Dwarf Draenei BloodElf",
+  HUNTER="Dwarf NightElf Draenei Orc Tauren Troll BloodElf",ROGUE="Human Gnome Scourge",PRIEST="NightElf Troll",
+  SHAMAN="Orc Draenei",MAGE="Gnome BloodElf",WARLOCK="Human Orc",DRUID="NightElf Tauren",DEATHKNIGHT="Human Orc Gnome BloodElf"}
+ function GetNumQuestLogEntries() return #log end
+ function GetQuestLogTitle(i) return "Test",20,nil,0,false,false,log[i][2],nil,log[i][1] end
+ function IsSpellKnown(id) return known[id] or (known.all and not known[-id]) or false end
+ function GetNumSkillLines() return 0 end
+ local n,quests=0,0
+ local function only(ranks) -- everything known but the riding ranks above `ranks`
+  local k={all=true}
+  for i=ranks+1,5 do k[-S[i]]=true end
+  return k
+ end
+ for c,rs in pairs(play) do
+  local knight=c=="DEATHKNIGHT"
+  for r in rs:gmatch("%S+") do
+   local info=races[r]
+   local fly=({Human=1,Dwarf=1,NightElf=1,Gnome=1,Draenei=1})[r] and 11497 or 11498
+   for _,l in ipairs({19,20,39,40,59,60,69,70,76,77,80}) do
+    for have=0,5 do
+     local o=result(c,r,l,{},only(have))
+     local late=false
+     for i,id in ipairs(S) do
+      local z=row(o,4,id)
+      if knight and i<3 then assert(not z)
+      else
+       local lacks=i>have and l>=need[i]
+       assert(z.missing==lacks and (row(o,1,id)~=nil)==lacks,c.." "..r.." "..l.." "..have.." "..id)
+       if i>have and l<need[i] then assert(z.status=="Od poz. "..need[i]) end
+       if i<=have then assert(z.status=="Znana") end
+       if lacks then
+        -- the second missing rank names the one before it
+        assert((z.status=="Warunek nauki")==late or knight and i==3 or i==5 and have==3,c.." "..id.." "..z.status)
+        late=true
+       end
+       assert(z.giver~="" and not z.giver:find("%?"))
+       if i<3 then assert(z.giver:find("^"..info[2])) end
+       n=n+1
+      end
+     end
+     local first,second=o.questRows[info[1]],o.questRows[fly]
+     if knight then assert(not first) else
+      assert(first.missing==(have==0 and l>=20))
+      assert(first.status==(have>0 and "Etap minal" or l<20 and "Od poz. 20" or "Brak wpisu"),first.status)
+      if have>0 then assert(first.sub:find("^Niepotrzebne")) end
+     end
+     assert(second.missing==(have<3 and l>=70) and not o.questRows[fly==11497 and 11498 or 11497])
+     for _,other in pairs(races) do
+      if other[1]~=info[1] then assert(not o.questRows[other[1]]) end
+     end
+     quests=quests+1
+    end
+   end
+   if not knight then
+    local id=info[1]
+    -- handed in, in the log, and unreadable spells
+    assert(result(c,r,80,{[id]=true},only(0)).questRows[id].status=="Oddane")
+    local o=result(c,r,80,{},only(5),{{id,1}})
+    assert(o.questRows[id].status=="Do oddania" and has(o,1,id).missing)
+    o=result(c,r,20,{},only(0)) o.needChains()
+    local found,foreign=false,0
+    for _,x in ipairs(o.chains) do
+     for _,s in ipairs(x.steps) do
+      if s.id==id then found=true assert(x.title=="Nauka jazdy (Riding)" and x.where=="mine" and x.group=="now" and x.missing) end
+      if x.where=="other" and s.id>=14079 and s.id<=14089 then foreign=foreign+1 end
+     end
+    end
+    assert(found and foreign>0)
+    o=result(c,r,20,{},only(1)) o.needChains()
+    for _,x in ipairs(o.chains) do
+     if x.where=="mine" and x.steps[1].id==id then assert(x.group=="done" and x.status=="Ukonczone") end
+    end
+   end
+  end
+ end
+ local link=GetSpellLink
+ function GetSpellLink() end
+ local names=GetSpellName
+ function GetSpellName() return nil end
+ local check=IsSpellKnown
+ function IsSpellKnown() return nil end
+ local o=result("MAGE","Gnome",80,{},{})
+ assert(not o.haveSpells and o.questRows[14084].status=="Bez danych" and not o.questRows[14084].missing)
+ GetSpellLink,GetSpellName,IsSpellKnown=link,names,check
+ -- cheaper ways and the tome are mentioned only where they exist
+ assert(has(result("PALADIN","Human",20,{},{}),4,33388).detail:find("Taniej u trenera klasowego",1,true))
+ assert(not has(result("MAGE","Human",20,{},{}),4,33388).detail:find("Taniej",1,true))
+ assert(has(result("MAGE","Human",77,{},{}),4,54197).detail:find("#49177",1,true))
+ print("OK: riding ranks "..n..", profiles "..quests)
 end

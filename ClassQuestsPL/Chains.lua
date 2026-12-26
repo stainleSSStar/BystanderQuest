@@ -18,6 +18,7 @@ local seriesNames={[8921]="Dungeon Set 2 (T0.5)",[24549]="Shadowmourne",[24914]=
     [12593]="Strefa startowa rycerza smierci",[14100]="Totemy szamana (Earth, Fire, Water, Air)",
     [14111]="Totemy szamana (Earth, Fire, Water, Air)"}
 for _,id in ipairs({24553,24564,24594,24595,24596,24598}) do seriesNames[id]="Quel'Delar" end
+for id,rank in pairs(C.ridingQuest) do seriesNames[id]=rank==33388 and "Nauka jazdy (Riding)" or "Nauka latania (Riding)" end
 -- Required quests that belong to no class and are not in Data.lua.
 local outside={
     [8315]="The Calling #8315  /  Geologist Larksbane, Silithus",

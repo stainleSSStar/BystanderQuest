@@ -55,7 +55,19 @@ Zakladka obejmuje oferte 11 mistrzow broni. Wands, Unarmed, tarcze i Dual Wield 
 
 ## Riding i wierzchowce
 
-W `/klasa trener` paladyn i warlock widza **Apprentice Riding** (#33388) od poziomu 20, a druid **Expert Riding** (#34090) od poziomu 60. Wyzszy stopien Riding potwierdza nizszy. Jesli dodatek nie wykryl posiadanego Riding, rozwin liste umiejetnosci (K) i wpisz `/klasa odswiez`.
+Riding liczy sie do brakow na kazdej postaci. W `/klasa trener` widac piec stopni nauki z cena podstawowa i trenerem twojej rasy lub frakcji:
+
+| Stopien | Poziom | Cena | Wymaga |
+| --- | --- | --- | --- |
+| Apprentice Riding (#33388) | 20 | 4 g | |
+| Journeyman Riding (#33391) | 40 | 50 g | Apprentice |
+| Expert Riding (#34090) | 60 | 250 g | Journeyman |
+| Artisan Riding (#34091) | 70 | 5000 g | Expert |
+| Cold Weather Flying (#54197) | 77 | 1000 g | Expert |
+
+W `/klasa zadania` sa serie **Nauka jazdy** (Learn to Ride, pamflet przychodzi poczta na poziomie 20) i **Nauka latania** (Learning to Fly, poziom 70). Zadania prowadza do trenera, ale nie sa warunkiem nauki. Gdy znasz juz dany stopien, nie licza sie do brakow. Rycerz smierci jezdzi od poczatku, wiec widzi stopnie od Expert Riding.
+
+Wyzszy stopien Riding potwierdza nizszy. Jesli dodatek nie wykryl posiadanego Riding, rozwin liste umiejetnosci (K) i wpisz `/klasa odswiez`.
 
 W `/klasa inne` sa opcjonalne wierzchowce od sprzedawcow: **Argent Charger** dla paladyna i **Winged Steed of the Ebon Blade** dla rycerza smierci. Nie wplywaja na licznik brakow.
 
@@ -64,6 +76,11 @@ W `/klasa inne` sa opcjonalne wierzchowce od sprzedawcow: **Argent Charger** dla
 Od wersji 1.2.26 wszystkie pliki dodatku uzywaja ASCII, aby komunikaty byly czytelne na klientach z ograniczonym zestawem znakow. Wyszukiwarka nadal przyjmuje polskie znaki.
 
 Wpisz `/klasa trener` i wybierz "Cala lista". Na wojowniku lub paladynie wyszukaj **Plate Armor** (#750), a na lowcy lub szamanie **Mail Armor** (#8737). Dodatek sprawdza rowniez nazwy pasywnych umiejetnosci w ksiedze postaci. Dla tych dwoch typow pancerza dodatkowe potwierdzenie moze pochodzic z listy wyuczonych umiejetnosci lub z zalozonego pancerza. Najedz na wpis, aby sprawdzic szczegoly.
+
+## Zmiany w 1.4.0
+
+- Riding dla kazdej klasy i rasy: piec stopni nauki z poziomem, cena i trenerami. Brakujacy stopien liczy sie do brakow.
+- Zadania Riding: "Learn to Ride" dla 10 ras i "Learning to Fly" dla obu frakcji.
 
 ## Zmiany w 1.3.2
 
@@ -99,6 +116,7 @@ Pliki w [ClassQuestsPL](ClassQuestsPL) sa gotowe do uruchomienia w grze bez komp
 | [ClassQuestsPL.toc](ClassQuestsPL/ClassQuestsPL.toc) | Wersja interfejsu, ustawienia postaci i kolejnosc ladowania |
 | [Data.lua](ClassQuestsPL/Data.lua) | Baza zadan, NPC, zaklec i rang |
 | [Ends.lua](ClassQuestsPL/Ends.lua) | NPC, u ktorych oddaje sie zadania |
+| [Riding.lua](ClassQuestsPL/Riding.lua) | Stopnie Riding, trenerzy i zadania dla ras |
 | [Audit.lua](ClassQuestsPL/Audit.lua) | Dobor sciezki postaci, wykrywanie brakow i liczniki |
 | [Chains.lua](ClassQuestsPL/Chains.lua) | Serie zadan, kolejnosc krokow i podzial wedlug ras |
 | [Weapons.lua](ClassQuestsPL/Weapons.lua) | Bieglosci, mistrzowie broni i dostepnosc dla klas |

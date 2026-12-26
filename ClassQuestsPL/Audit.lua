@@ -74,6 +74,7 @@ local passiveNames={
     [107]="Block", [674]="Dual Wield", [750]="Plate Mail", [1860]="Safe Fall",
     [2836]="Detect Traps", [3127]="Parry", [8737]="Mail", [12678]="Stance Mastery",
     [20608]="Reincarnation", [20719]="Feline Grace", [49410]="Forceful Deflection",
+    [54197]="Cold Weather Flying",
     [59879]="Blood Plague", [59921]="Frost Fever", [61455]="Runic Focus", [62600]="Savage Defense",
 }
 local armorNames={
@@ -381,6 +382,12 @@ function C.audit(history,logged,pending)
     -- Negative prerequisites describe a limited window while another quest
     -- is in the log. Completing that quest closes the window.
     local function limited(v)
+        -- A riding quest only leads to a trainer. Its rank makes it pointless.
+        if C.ridingQuest[v[1]] then
+            local ok=known(C.ridingQuest[v[1]])
+            if ok then return "Etap minal" end
+            if ok==nil then return "Bez danych" end
+        end
         -- Other introductions unlock the follow-up on their own. After that,
         -- AzerothCore no longer offers the skipped tome step.
         if v[1]==1642 or v[1]==1646 then
@@ -558,6 +565,8 @@ function C.audit(history,logged,pending)
                 if status=="Brak wpisu" then status="Do wyboru" end
                 sub="Wybierz jedno zadanie / #"..id.." lub #"..alt[1]
                 keep(details,"Wystarczy jedno z dwoch zadan. Druga mozliwosc / "..label(alt).."\n"..firstLine(givers(alt)))
+            elseif window and C.ridingQuest[id] then
+                if window=="Etap minal" and not active and not done then sub="Niepotrzebne. Znasz juz ten stopien Riding." end
             elseif window and (otherStart[id] or not v[6][1]) and not active and not done and selected then
                 sub="Nastepny etap / "..label(idx[v[11]])
             elseif window and not active and not done and selected then
@@ -928,6 +937,20 @@ function C.audit(history,logged,pending)
                 local title,icon=spellName(id,base)
                 local sub=portal==1 and "Trener portali" or "Trener klasowy"
                 local detail,dependencies={},{}
+                local giver
+                if portal==2 then
+                    local info=C.riding[id]
+                    local list=C.ridingTrainers(id,u)
+                    sub="Trener Riding  /  "..info[1].."  /  "..(list[1] or "?")
+                    giver=table.concat(list,"\n")
+                    keep(detail,"Riding / "..info[2]..". Cena podstawowa "..info[1]..", reputacja daje znizke.")
+                    if not ok then
+                        keep(detail,C.ridingHints[u.class] and C.ridingHints[u.class][id])
+                        if id==54197 then
+                            keep(detail,"Od poziomu 68 zastepuje je Tome of Cold Weather Flight #49177. Kupuje go postac, ktora zna juz Cold Weather Flying (Hira Snowdawn, Dalaran, 1000 g), i wysyla poczta.")
+                        end
+                    end
+                end
                 local linked=missingStart[root]
                 if root==53341 or root==53343 then
                     keep(detail,"Sprawdz Runeforging po zadaniu The Emblazoned Runeblade #12619. To jedna z dwoch poczatkowych run.")
@@ -1005,7 +1028,8 @@ function C.audit(history,logged,pending)
                 end
                 if evidence[id] then keep(detail,"Potwierdzenie - "..evidence[id]) end
                 local row={kind="Trener",id=id,level=lv,title=title,icon=icon,sub=sub,detail=table.concat(detail,"\n"),
-                   color=color,status=status,depth=0,prio=5,missing=lacks,ids=table.concat(ids," "),search=base.." "..title.." "..table.concat(ids," ").." "..sub}
+                   color=color,status=status,depth=0,prio=5,missing=lacks,giver=giver,ids=table.concat(ids," "),search=(giver and "riding jezdziectwo " or "")..base.." "..title.." "..table.concat(ids," ").." "..sub}
+                if giver then row.search=row.search.." "..giver end
                 if armorNames[id] then row.search=row.search.." "..table.concat(armorNames[id]," ") end
                 if partial then row.search=row.search.." "..table.concat(dependencies," ") end
                 keep(training,row)
