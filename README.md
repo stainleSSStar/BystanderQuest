@@ -51,7 +51,11 @@ Wpisz **/klasa bron** i wybierz **Tylko braki**. Po najechaniu na bron zobaczysz
 
 **Bron 8/14** oznacza, ze postac zna osiem z czternastu typow broni dostepnych dla jej klasy. Wyuczona bron z biegloscia 1/400 liczy sie jako znana. Poziom bieglosci widac, gdy klient udostepnia go w liscie umiejetnosci. Jesli widzisz "Nieznany", rozwin Weapon Skills w oknie umiejetnosci (K) i wpisz **/klasa odswiez**.
 
-Zakladka obejmuje oferte 11 mistrzow broni. Wands, Unarmed, tarcze i Dual Wield sa poza ich oferta. Sama bieglosc Unarmed nie potwierdza znajomosci Fist Weapons. Licznik broni jest niezalezny od licznika umiejetnosci klasy.
+Zakladka obejmuje oferte 11 mistrzow broni. Wands, Unarmed, tarcze i Dual Wield sa poza ich oferta. Sama bieglosc Unarmed nie potwierdza znajomosci Fist Weapons, dlatego dodatek sprawdza kolor typu broni w opisie broni piesciowej. Licznik broni jest niezalezny od licznika umiejetnosci klasy.
+
+## Pole do zaznaczenia
+
+**Fist Weapons**, **Dual Talent Specialization** i **Thistle Tea** (przepis lotrzyka) dodatek sprawdza sam. Gdy gra ich nie potwierdza, w wierszu jest pole. Zaznacz je, jesli masz to na tej postaci. Wpis dostanie stan "Znana", a bron wejdzie do licznika. Zapis jest osobny dla kazdej postaci, a ponowne klikniecie go cofa.
 
 ## Riding i wierzchowce
 
@@ -76,6 +80,12 @@ W `/klasa inne` sa opcjonalne wierzchowce od sprzedawcow: **Argent Charger** dla
 Od wersji 1.2.26 wszystkie pliki dodatku uzywaja ASCII, aby komunikaty byly czytelne na klientach z ograniczonym zestawem znakow. Wyszukiwarka nadal przyjmuje polskie znaki.
 
 Wpisz `/klasa trener` i wybierz "Cala lista". Na wojowniku lub paladynie wyszukaj **Plate Armor** (#750), a na lowcy lub szamanie **Mail Armor** (#8737). Dodatek sprawdza rowniez nazwy pasywnych umiejetnosci w ksiedze postaci. Dla tych dwoch typow pancerza dodatkowe potwierdzenie moze pochodzic z listy wyuczonych umiejetnosci lub z zalozonego pancerza. Najedz na wpis, aby sprawdzic szczegoly.
+
+## Zmiany w 1.5.0
+
+- Fist Weapons: wykrywanie z opisu broni, bo gra nie pokazuje tej bieglosci na liscie umiejetnosci.
+- Thistle Tea: odczyt z listy przepisow Cooking.
+- Pole do recznego zaznaczenia dla Fist Weapons, Thistle Tea i Dual Talent Specialization.
 
 ## Zmiany w 1.4.0
 
@@ -117,6 +127,7 @@ Pliki w [ClassQuestsPL](ClassQuestsPL) sa gotowe do uruchomienia w grze bez komp
 | [Data.lua](ClassQuestsPL/Data.lua) | Baza zadan, NPC, zaklec i rang |
 | [Ends.lua](ClassQuestsPL/Ends.lua) | NPC, u ktorych oddaje sie zadania |
 | [Riding.lua](ClassQuestsPL/Riding.lua) | Stopnie Riding, trenerzy i zadania dla ras |
+| [Evidence.lua](ClassQuestsPL/Evidence.lua) | Wykrywanie Fist Weapons, Thistle Tea i Dual Spec, reczne zaznaczenia |
 | [Audit.lua](ClassQuestsPL/Audit.lua) | Dobor sciezki postaci, wykrywanie brakow i liczniki |
 | [Chains.lua](ClassQuestsPL/Chains.lua) | Serie zadan, kolejnosc krokow i podzial wedlug ras |
 | [Weapons.lua](ClassQuestsPL/Weapons.lua) | Bieglosci, mistrzowie broni i dostepnosc dla klas |

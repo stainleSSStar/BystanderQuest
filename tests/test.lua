@@ -48,6 +48,7 @@ local function new()
  function o:CreateTexture() return new() end
  function o:CreateFontString() return new() end
  function o:AddMessage(m) lines[#lines+1]=m end
+ function o:SetChecked(v) self.checked=v and true or false end
  function o:GetEffectiveScale() return 1 end
  function o:GetCenter() return 500,400 end
  for k in ("SetTexture SetPoint SetWidth SetHeight SetFontObject SetJustifyV SetJustifyH SetTextColor SetTexCoord SetHighlightTexture SetFrameStrata SetFrameLevel RegisterForDrag SetAutoFocus SetMaxLetters SetScale SetMovable SetClampedToScreen EnableMouse EnableMouseWheel SetOwner ClearLines AddLine ClearAllPoints ClearFocus HasFocus Disable Enable IsOwned StartMoving StopMovingOrSizing"):gmatch("%S+") do o[k]=noop end
@@ -1098,11 +1099,20 @@ do
      local t=result(c,r,20,{[id]=true},k)
      assert(has(t,2,id).detail:find("Thistle Tea",1,true))
      local sub=has(t,5,9513)
-     assert(sub.status==(k[9513] and "Znana" or "Sprawdz Cooking"))
+     assert(sub.status==(k[9513] and "Znana" or "Sprawdz Cooking") and not sub.canMark==not not k[9513])
      assert(sub.detail:find("#"..id,1,true))
      no(t,1,9513)
      C.result=t C.select(5) C.window.search:SetText("#18160")
      assert(C.total==1 and C.window.rows[1].entry==sub)
+     assert(C.window.rows[1].check.shown==not k[9513])
+     C.window.search:SetText("")
+     local boxes,offset=0,nil
+     repeat
+      offset=C.offset
+      for _,b in ipairs(C.window.rows) do if b.shown and b.check.shown then boxes=boxes+1 assert(b.entry==sub) end end
+      C.window.next:fire("OnClick")
+     until C.offset==offset
+     assert(boxes==(k[9513] and 0 or 1),boxes)
     end
    else no(profile,5,9513) end
    tests=tests+1
@@ -3097,6 +3107,35 @@ do
  function QueryQuestsCompleted() end
  function GetQuestsCompleted() return {[424242]=true} end
  IsSpellKnown=detect
+ -- The hidden scan tooltip: the weapon type is red without the proficiency,
+ -- and an item the client has not seen yet has no lines.
+ local fist,cached,asked=false,true,0
+ local create,item=CreateFrame,GetItemInfo
+ function GetItemInfo(id) if type(id)~="number" or cached then return item(id) end end
+ local red,white={1,.125,.125},{1,1,1}
+ function CreateFrame(kind,name,parent,template)
+  local f=create(kind,name,parent,template)
+  if name=="ClassQuestsPLScan" then
+   assert(kind=="GameTooltip" and template=="GameTooltipTemplate")
+   local right={}
+   for i=1,4 do
+    right[i]=new() _G[name.."TextRight"..i]=right[i]
+    local cell=right[i]
+    function cell:GetTextColor() return unpack(self.shade or white) end
+   end
+   function f:SetHyperlink(link)
+    assert(link:match("^item:1590[345]$"))
+    asked=asked+1
+    for i=1,4 do right[i].text="stale" right[i].shown=false right[i].shade=fist and red or white end
+    if cached then
+     right[3].text,right[3].shown,right[3].shade="Fist Weapon",true,fist and white or red
+     right[4].text,right[4].shown,right[4].shade="Speed 1.90",true,white
+    end
+   end
+   function f:NumLines() return cached and 4 or 1 end
+  end
+  return f
+ end
  local count,checks=0,0
  driver=nil ClassQuestsPLChar={quiet=true}
  for _,f in ipairs(files) do dofile(f) end
@@ -3157,13 +3196,37 @@ do
  assert(a.weapons.learned==4 and has(a,7,15590).sub:find("Unarmed 345/400"))
  assert(has(a,7,264).missing)
  gear=nil
- IsSpellKnown=nil
+ -- Fist Weapons: the description decides, whatever the skill list shows.
+ fist=true
  a=audit()
- assert(a.weapons.unknown==1 and has(a,7,15590).status=="Nieznany")
+ assert(a.weapons.learned==4 and has(a,7,15590).status=="Znana" and not has(a,7,15590).canMark)
+ assert(has(a,7,15590).detail:find("opis broni w grze",1,true))
+ fist=false IsSpellKnown=nil
+ a=audit()
+ assert(a.weapons.unknown==0 and has(a,7,15590).missing)
  IsSpellKnown=detect
+ -- No item data: unknown instead of a false gap, with a few retries.
+ cached,asked=false,0
+ a=audit()
+ assert(a.weapons.unknown==1 and has(a,7,15590).status=="Nieznany" and has(a,7,15590).canMark)
+ for i=1,9 do audit() end
+ assert(asked==5,asked)
+ -- Ticks belong to the character, count as learned and can be undone.
+ for _,state in ipairs({false,true}) do
+  cached,ClassQuestsPLChar=state,{quiet=true}
+  C.mark(15590)
+  a=audit()
+  assert(a.weapons.learned==4 and has(a,7,15590).marked and has(a,7,15590).status=="Znana" and not has(a,7,15590).missing)
+  assert(has(a,7,15590).detail:find("recznie",1,true) and ClassQuestsPLChar.marks[15590]==true)
+  C.mark(15590)
+  assert(audit().weapons.learned==3 and next(ClassQuestsPLChar.marks)==nil)
+ end
+ ClassQuestsPLChar={quiet=true,marks="broken"}
+ assert(audit().weapons.learned==3)
+ C.mark(15590) assert(audit().weapons.learned==4) C.mark(15590)
  skills={{"Weapon Skills",header=true},{"Skinning",200,450}}
  a=audit()
- assert(a.weapons.unknown==14 and a.weapons.missing==0)
+ assert(a.weapons.unknown==13 and a.weapons.missing==1 and has(a,7,15590).missing)
  known[196]=true assert(audit().weapons.learned==1)
  known={}
  localized="Schwerter"
@@ -3174,6 +3237,28 @@ do
  event("PLAYER_LOGIN") advance(1.6) event("QUEST_QUERY_COMPLETE")
  cmd("bro\197\132")
  assert(C.page==7 and C.total==14)
+ -- The tick is visible only on the row that needs it, and follows scrolling.
+ local function ticks()
+  local n,at=0
+  for _,b in ipairs(C.window.rows) do
+   if b.shown and b.check.shown then n,at=n+1,b assert(b.entry.id==15590) end
+  end
+  return n,at
+ end
+ C.window.search:SetText("#15590")
+ local n,b=ticks()
+ assert(n==1 and b.check.checked==false and b.status.text=="Brakuje")
+ b.check:fire("OnClick")
+ n,b=ticks()
+ assert(n==1 and b.check.checked==true and b.status.text=="Znana" and C.result.weapons.learned==1)
+ b.check:fire("OnEnter")
+ b.check:fire("OnClick")
+ assert(C.result.weapons.learned==0)
+ fist=true C.rebuild() assert(ticks()==0 and C.result.weapons.learned==1) fist=false C.rebuild()
+ C.window.search:SetText("")
+ local total=0
+ for page=1,2 do total=total+ticks() C.window.next:fire("OnClick") end
+ assert(total==1)
  local function search(text,n)
   C.window.search:SetText(text)
   assert(C.total==n,text.." "..C.total)
@@ -3393,7 +3478,34 @@ do
  C.select(5) C.window.search:SetText("#1498")
  assert(C.total==1 and C.window.rows[1].entry.status=="Nie dla ciebie") C.window:Hide()
  function GetNumTalentGroups() return 1 end
- assert(has(result("MAGE","Human",40,{},{}),5,63624).status=="Nieznana / opcja")
+ assert(has(result("MAGE","Human",40,{},{}),5,63624).status=="Brak / opcja")
+ -- Other proof, and a tick where the client says there is one set.
+ for _,spell in ipairs({63644,63645}) do
+  assert(has(result("MAGE","Human",40,{},{[spell]=true}),5,63624).status=="Znana")
+ end
+ function GetActiveTalentGroup() return 2 end
+ assert(has(result("MAGE","Human",40,{},{}),5,63624).status=="Znana")
+ GetActiveTalentGroup=nil
+ ClassQuestsPLChar={marks={[63624]=true,[9513]=true}}
+ local dual=has(result("MAGE","Human",40,{},{}),5,63624)
+ assert(dual.status=="Znana" and dual.marked and not dual.missing)
+ assert(not has(result("MAGE","Human",39,{},{}),5,63624).canMark)
+ assert(has(result("ROGUE","Human",80,{},{}),5,9513).marked)
+ ClassQuestsPLChar=nil
+ -- Thistle Tea is bit 39 of the Cooking link.
+ local keepLink=GetSpellLink
+ local function tea(bits,spell)
+  function GetSpellLink() return "|Hspell:2550|h[Cooking]|h","|cffffd000|Htrade:"..(spell or 51296)..":450:450:0000000000ABCDEF:"..bits.."|h[Cooking]|h|r" end
+  return has(result("ROGUE","Human",80,{},{}),5,9513)
+ end
+ local rest=("A"):rep(24)
+ assert(tea("BAAAAAE"..rest).status=="Znana" and not tea("BAAAAAE"..rest).canMark)
+ assert(tea("//////7"..rest).status=="Brak przepisu" and tea("//////7"..rest).canMark)
+ assert(tea("///////"..rest,2550).status=="Znana")
+ assert(tea("AAAAAAA"..rest).status=="Sprawdz Cooking")  -- not loaded yet
+ assert(tea("//////").status=="Sprawdz Cooking")          -- another recipe list
+ assert(tea("///////"..rest,2259).status=="Sprawdz Cooking") -- not Cooking
+ GetSpellLink=keepLink
  assert(has(result("MAGE","Human",39,{},{}),5,63624).status=="Od poz. 40")
  function GetNumTalentGroups() return 2 end
  assert(has(result("MAGE","Human",40,{},{}),5,63624).status=="Znana")

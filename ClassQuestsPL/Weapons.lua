@@ -132,10 +132,17 @@ function C.weaponPage(u,known,slotNames)
         local rank=ranks[id]
         local source=rank and "lista umiejetnosci" or (spell or named[id]) and "ksiega zaklec"
             or gear[id] and "zalozona bron"
+        local fist
+        if id==15590 and not source then
+            -- Not in the spellbook, and the skill list only has Unarmed.
+            fist=C.fistWeapons()
+            if fist then source="opis broni w grze" end
+        end
         local cost=id==200 and "1 g" or "10 s"
         local first=row.giver:match("^[^\n]+") or "Mistrz broni"
         local detail={row.pl.." / ID bieglosci #"..row.ids,"Koszt podstawowy - "..cost}
-        if source then
+        local ticked=id==15590 and not source and C.tick(row)
+        if source or ticked then
             count.learned=count.learned+1
             row.status,row.color,row.prio="Znana","green",4
             row.sub=row.pl
@@ -143,13 +150,13 @@ function C.weaponPage(u,known,slotNames)
             if rank then
                 row.sub=row.sub.." / "..(id==15590 and "Unarmed " or "Bieglosc ")..rank
             end
-            detail[#detail+1]="Potwierdzenie - "..source
+            if source then detail[#detail+1]="Potwierdzenie - "..source end
         elseif u.level<row.level then
             count.future=count.future+1
             row.status,row.color,row.prio="Od poz. "..row.level,"dim",3
             row.sub=first
             row.subIsTrainer=true
-        elseif (visible==true and id~=15590) or (visible~=false and spell==false) then
+        elseif id==15590 and fist==false or id~=15590 and (visible==true or (visible~=false and spell==false)) then
             count.missing=count.missing+1
             row.status,row.color,row.prio="Brakuje","orange",1
             row.missing=true
@@ -158,11 +165,12 @@ function C.weaponPage(u,known,slotNames)
         else
             count.unknown=count.unknown+1
             row.status,row.color,row.prio="Nieznany","dim",2
-            row.sub=visible==false and "Rozwin Weapon Skills (K) i wpisz /klasa odswiez."
-                or "Sprawdz ksiege zaklec lub zapytaj mistrza broni."
+            row.sub=id~=15590 and visible==false and "Rozwin Weapon Skills (K) i wpisz /klasa odswiez."
+                or "Zapytaj mistrza broni i zaznacz pole, jesli to znasz."
         end
         if id==15590 then
             detail[#detail+1]="Fist Weapons uzywa bieglosci Unarmed. Samo Unarmed nie potwierdza nauki."
+            detail[#detail+1]=row.detail
         end
         row.detail=table.concat(detail,"\n")
     end

@@ -113,6 +113,17 @@ local function row(f,i)
     b:SetScript("OnEnter",showDetails)
     b:SetScript("OnLeave",function() GameTooltip:Hide() end)
     b:SetScript("OnClick",clickRow)
+    -- Only for things the game does not confirm on its own.
+    b.check=CreateFrame("CheckButton",nil,b,"UICheckButtonTemplate")
+    b.check:SetPoint("TOPLEFT",b,"TOPLEFT",516,-7)
+    b.check:SetWidth(27) b.check:SetHeight(27)
+    b.check:SetScript("OnEnter",function() showDetails(b) end)
+    b.check:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    b.check:SetScript("OnClick",function()
+        if b.entry and b.entry.canMark then C.mark(b.entry.id) end
+        C.rebuild()
+    end)
+    b.check:Hide()
     return b
 end
 
@@ -223,6 +234,7 @@ function C.render()
             b.desc:SetText(v.sub) b.tag:SetText(v.tag or v.kind.."  #"..v.id)
             local status,shade=state(v)
             b.status:SetText(status) color(b.status,shade)
+            if v.canMark then b.check:SetChecked(v.marked) b.check:Show() else b.check:Hide() end
             b:Show()
             if GameTooltip:IsOwned(b) then showDetails(b) end
         else

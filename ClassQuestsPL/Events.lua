@@ -25,6 +25,7 @@ local function defer(k,dt,fn)
     if not tasks[k] then tasks[k]={GetTime()+dt,fn} end
     frame:SetScript("OnUpdate",tick)
 end
+C.defer=defer
 function C.say(msg)
     DEFAULT_CHAT_FRAME:AddMessage("|cffffcf70Klasa|r  "..msg)
 end
@@ -312,7 +313,7 @@ local function begin()
 end
 for _,event in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","QUEST_QUERY_COMPLETE","QUEST_LOG_UPDATE",
                        "QUEST_ACCEPTED","QUEST_WATCH_UPDATE","UNIT_QUEST_LOG_CHANGED","QUEST_COMPLETE","QUEST_FINISHED",
-                       "COMPANION_UPDATE","SPELLS_CHANGED","LEARNED_SPELL_IN_TAB","PLAYER_LEVEL_UP","ACTIVE_TALENT_GROUP_CHANGED",
+                       "COMPANION_UPDATE","SPELLS_CHANGED","LEARNED_SPELL_IN_TAB","PLAYER_LEVEL_UP","ACTIVE_TALENT_GROUP_CHANGED","PLAYER_TALENT_UPDATE",
                        "SKILL_LINES_CHANGED","UNIT_INVENTORY_CHANGED"}) do
     frame:RegisterEvent(event)
 end

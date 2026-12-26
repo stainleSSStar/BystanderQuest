@@ -124,6 +124,7 @@ end
 -- Mounts can be in the companion tab, passives in the General tab.
 local function knownSpells()
     local book,names,evidence,checked={},{},{},{}
+    local tea
     local slotName=GetSpellName or GetSpellBookItemName
     local check=type(IsSpellKnown)=="function" and IsSpellKnown
     local ready=not not check
@@ -143,6 +144,9 @@ local function knownSpells()
                     for i=offset+1,offset+n do
                         local link,trade
                         if GetSpellLink then link,trade=GetSpellLink(i,bookType) end
+                        local recipe=C.thistleTea(trade)
+                        if recipe==nil then recipe=C.thistleTea(link) end
+                        if recipe~=nil then tea=recipe end
                         local id=type(link)=="string" and tonumber(link:match("spell:(%d+)"))
                         if id and id>0 then
                             book[id]=true
@@ -185,6 +189,7 @@ local function knownSpells()
         if book[id] then return true end
         local value=check and check(id)
         if value and value~=0 then return true end
+        if id==9513 then return tea end
         local tier=ridingRanks[id]
         if tier then
             for spell,rank in pairs(ridingRanks) do
@@ -817,10 +822,15 @@ function C.audit(history,logged,pending)
             local title,icon=spellName(id,base)
             local learned=known(id)
             local detail=book.."  #"..item.."  /  Cooking 60\nNagroda za "..label(quest).." (poz. "..lv..")."
-                .."\nOddanie zadania nie potwierdza uzycia przepisu. Sprawdz liste przepisow Cooking."
-            keep(extras,{kind="Przepis",id=id,level=lv,title=title,icon=icon,sub=book.."  /  Cooking 60",
-                detail=detail,status=learned and "Znana" or "Sprawdz Cooking",color=learned and "green" or "dim",
-                depth=0,prio=6,missing=false,ids=tostring(item),search="przepis "..title.." "..detail})
+                .."\nOddanie zadania nie potwierdza uzycia przepisu."
+                ..(learned==nil and "\nNie udalo sie odczytac listy przepisow Cooking. Sprawdz ja w grze."
+                    or "\nOdczyt - lista przepisow Cooking.")
+            local row={kind="Przepis",id=id,level=lv,title=title,icon=icon,sub=book.."  /  Cooking 60",
+                detail=detail,depth=0,prio=6,missing=false,ids=tostring(item),search="przepis "..title.." "..detail}
+            if learned or C.tick(row) then row.status,row.color="Znana","green"
+            elseif learned==false then row.status,row.color="Brak przepisu","blue"
+            else row.status,row.color="Sprawdz Cooking","dim" end
+            keep(extras,row)
         elseif not byID[id] then
             local title,icon=spellName(id,base)
             if variant~="" then title=title.." ("..variant..")" end
@@ -844,15 +854,18 @@ function C.audit(history,logged,pending)
     end
     -- Bought from a class trainer through a dialogue, so it is on no trainer's list.
     if GetNumTalentGroups then
-        local learned=(tonumber(GetNumTalentGroups()) or 1)>1
-        local status,color=missingStatus(learned,u.level<40 and 40)
-        if not learned and u.level>=40 then status,color="Nieznana / opcja","blue" end
-        keep(extras,{kind="Dodatek",id=63624,level=40,title="Dual Talent Specialization",
+        local learned=C.dualSpec(known)
+        local row={kind="Dodatek",id=63624,level=40,title="Dual Talent Specialization",
             icon="Interface\\Icons\\INV_Misc_Book_09",sub="Trener klasowy / opcja w rozmowie",
             detail="Drugi zestaw talentow. Od poziomu 40 za 1000 sztuk zlota u trenera swojej klasy.\n"
-                .."Wybierasz go w rozmowie z trenerem, a nie na liscie umiejetnosci. Poza licznikiem brakow.",
-            status=status,color=color,depth=0,prio=6,missing=false,
-            search="dual talent specialization drugi zestaw talentow spec 63624"})
+                .."Wybierasz go w rozmowie z trenerem, a nie na liscie umiejetnosci. Poza licznikiem brakow.\n"
+                .."Odczyt - gra podaje "..(learned and "dwa zestawy talentow." or "jeden zestaw talentow."),
+            depth=0,prio=6,missing=false,
+            search="dual talent specialization drugi zestaw talentow spec 63624"}
+        if not learned and u.level<40 then row.status,row.color="Od poz. 40","dim"
+        elseif learned or C.tick(row) then row.status,row.color="Znana","green"
+        else row.status,row.color="Brak / opcja","blue" end
+        keep(extras,row)
     end
     local missingStart={}
     for _,skill in ipairs(db.initial) do

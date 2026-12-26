@@ -1,4 +1,4 @@
-KSIEGA KLASOWA   /   ClassQuestsPL 1.4.0
+KSIEGA KLASOWA   /   ClassQuestsPL 1.5.0
 World of Warcraft / Wrath of the Lich King 3.3.5a / build 12340
 
 INSTALACJA
@@ -98,6 +98,17 @@ Przy wyszukiwaniu lista jest plaska. Zadanie innej rasy tez znajdziesz po
 nazwie lub ID, a po najechaniu zobaczysz jego serie, krok i rasy.
 W "Pozostalych" jest tez Dual Talent Specialization, czyli drugi zestaw
 talentow. Kupisz go od poziomu 40 w rozmowie z trenerem klasy.
+Dodatek pyta gre o liczbe zestawow talentow. "Brak / opcja" oznacza, ze gra
+podaje jeden zestaw.
+
+POLE DO ZAZNACZENIA
+
+Fist Weapons, Dual Talent Specialization i Thistle Tea dodatek sprawdza sam.
+Gdy gra ich nie potwierdza, w wierszu jest pole. Zaznacz je, jesli masz to
+na tej postaci. Wpis dostanie stan "Znana", a bron wejdzie do licznika.
+Ponowne klikniecie cofa zaznaczenie. Zapis jest osobny dla kazdej postaci.
+Gdy gra potwierdzi wpis, pole znika. Po zaznaczeniu Fist Weapons wpis
+znajdziesz w "Cala lista", bo "Tylko braki" juz go nie pokazuje.
 
 MISTRZOWIE BRONI
 
@@ -122,7 +133,9 @@ takze w /klasa raport. Nie zmienia liczby zaleglych zadan i skilli klasy.
   rozwin Weapon Skills i wpisz /klasa odswiez. Dodatek nie rozwija dzialow
   postaci samodzielnie. Przy niestandardowej wersji gry zapytaj mistrza.
 - Fist Weapons (#15590) korzysta z bieglosci Unarmed. Sama walka bez broni
-  nie potwierdza nauki Fist Weapons. Atak Throw (#2764) i bieglosc Thrown
+  nie potwierdza nauki Fist Weapons. Gra nie pokazuje tej bieglosci na liscie
+  umiejetnosci, wiec dodatek czyta opis broni piesciowej. Czerwony typ broni
+  w opisie oznacza brak nauki. Atak Throw (#2764) i bieglosc Thrown
   (#2567) sa sprawdzane oddzielnie. Dual Wield to zdolnosc klasy.
 - Lista obejmuje typy broni z oferty mistrzow w 3.3.5a. Nie obejmuje Wands,
   Unarmed ani tarcz. Na prywatnym serwerze ceny i oferty moga sie roznic.
@@ -404,7 +417,8 @@ klasowych. Zasady przyznawania lupu moga zalezec od serwera.
 Na lotrzyku w /klasa inne wyszukaj Thistle Tea lub #18160. Przepis jest
 nagroda za Klaven's Tower (Alliance) lub Mission: Possible But Not Probable
 (Horde). Poziom 20 dotyczy zadania. Uzycie przepisu wymaga Cooking 60.
-Jesli gra nie potwierdzi znajomosci przepisu, sprawdz go w oknie Cooking.
+Dodatek czyta liste przepisow z linku Cooking w ksiedze zaklec. "Sprawdz
+Cooking" oznacza, ze nie udalo sie jej odczytac. Wtedy sprawdz okno Cooking.
 To opcjonalna receptura, poza licznikiem umiejetnosci klasy.
 
 Na magu wpisz /klasa inne i wyszukaj "ksiega". Piec opcjonalnych zdolnosci
@@ -521,6 +535,8 @@ Krok, ktory mozesz teraz zrobic, ma stan "Do zrobienia".
 W 1.3.2 ikony na liscie nie powielaja sie po przewijaniu i zmianie zakladki.
 W 1.4.0 dodano Riding dla kazdej klasy: piec stopni nauki z cena i trenerem
 oraz zadania "Learn to Ride" dla 10 ras i "Learning to Fly" dla obu frakcji.
+W 1.5.0 poprawiono wykrywanie Fist Weapons i przepisu Thistle Tea. Dodano
+pole do recznego zaznaczenia dla nich i dla Dual Talent Specialization.
 Dodatek nie byl testowany w uruchomionym kliencie 3.3.5a.
 
 Bron, koszty, trenerzy i lokalizacje
