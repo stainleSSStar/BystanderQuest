@@ -1,4 +1,4 @@
-local C=ClassQuestsPL
+local C=BystanderQuest
 local frame=CreateFrame("Frame")
 local history,lastRequest,received,waiting,problem
 local lastLog,sections,pending,requested={},{},{},{}
@@ -27,7 +27,7 @@ local function defer(k,dt,fn)
 end
 C.defer=defer
 function C.say(msg)
-    DEFAULT_CHAT_FRAME:AddMessage("|cffffcf70Klasa|r  "..msg)
+    DEFAULT_CHAT_FRAME:AddMessage("|cffff2a2aBystander|r|cffffb02eQuest|r  "..msg)
 end
 local function summary(note)
     local o=C.result
@@ -305,6 +305,10 @@ local function begin()
     if not angle or angle~=angle or math.abs(angle)>2*math.pi then angle=3.82 end
     ClassQuestsPLChar.angle=angle
     started=true
+    -- The saved variable kept its old name, so with both addons loaded the game hands us the old data and saves it for us too.
+    if IsAddOnLoaded and IsAddOnLoaded("ClassQuestsPL") then
+        C.say("Dane z ClassQuestsPL sa juz tutaj. Zaloguj tak kazda postac, a potem usun folder ClassQuestsPL.")
+    end
     C.minimap()
     defer("load",1.3,function()
         C.rebuild()
@@ -344,9 +348,10 @@ frame:SetScript("OnEvent",function(self,event,unit)
 end)
 local modes={braki=1, zadania=2, lista=2, skille=3, umiejetnosci=3, trener=4, inne=5, start=6,
              bron=7, bronie=7, weapons=7}
-SLASH_CLASSQUESTSPL1="/klasa"
-SLASH_CLASSQUESTSPL2="/cqpl"
-SlashCmdList["CLASSQUESTSPL"]=function(msg)
+SLASH_BYSTANDERQUEST1="/klasa"
+SLASH_BYSTANDERQUEST2="/cqpl"
+SLASH_BYSTANDERQUEST3="/bquest"
+SlashCmdList["BYSTANDERQUEST"]=function(msg)
     local key=string.lower(C.plain(msg or "")):match("^%s*(.-)%s*$")
     if key=="" then
         if visible() then C.window:Hide() else C.show(1) end

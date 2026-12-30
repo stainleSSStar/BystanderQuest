@@ -1,5 +1,5 @@
 -- Only local, static data is needed. No quest history is persisted.
-local C = ClassQuestsPL
+local C = BystanderQuest
 C.races = {Human=1, Orc=2, Dwarf=4, NightElf=8, Scourge=16, Undead=16,
            Tauren=32, Gnome=64, Troll=128, BloodElf=512, Draenei=1024}
 -- ASCII labels even on clients without Polish glyphs. Leave other locales intact.

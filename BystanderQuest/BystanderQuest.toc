@@ -1,8 +1,9 @@
 ## Interface: 30300
-## Title: ClassQuestsPL
+## Title: |cffff2a2aBystander|r|cffffb02eQuest|r
 ## Notes: Zadania klasowe, umiejetnosci, rangi i mistrzowie broni. Wpisz /klasa lub /klasa bron.
-## Version: 1.5.0
+## Version: 1.6.0
 ## SavedVariablesPerCharacter: ClassQuestsPLChar
+Metal.lua
 Data.lua
 Ends.lua
 Riding.lua

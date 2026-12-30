@@ -1,8 +1,12 @@
-local C=ClassQuestsPL
+local ADDON,ns=...
+local C=BystanderQuest
+local Metal=ns.Metal
+local MEDIA="Interface\\AddOns\\"..ADDON.."\\media\\"
+local FONT="Fonts\\ARIALN.TTF"
 local W,H,N=748,548,8
 local palette={
-    gold={1,.80,.41}, orange={1,.62,.34}, green={.46,.88,.66},
-    blue={.52,.80,1}, white={.94,.94,.91}, dim={.64,.71,.79},
+    gold={1,.69,.18}, orange={1,.42,.26}, green={.46,.84,.50},
+    blue={.56,.76,.95}, white={.95,.94,.93}, dim={.66,.63,.64},
 }
 local function color(f,c) f:SetTextColor(unpack(palette[c] or palette.white)) end
 local function rect(f,layer,x,y,w,h,r,g,b,a)
@@ -11,8 +15,10 @@ local function rect(f,layer,x,y,w,h,r,g,b,a)
     t:SetWidth(w) t:SetHeight(h) t:SetTexture(r,g,b,a or 1)
     return t
 end
-local function label(f,font,x,y,w,h,align,shade)
-    local t=f:CreateFontString(nil,"OVERLAY",font)
+local function label(f,size,x,y,w,h,align,shade)
+    local t=f:CreateFontString(nil,"OVERLAY")
+    t:SetFont(FONT,size)
+    t:SetShadowColor(0,0,0,1) t:SetShadowOffset(1,-1)
     t:SetPoint("TOPLEFT",f,"TOPLEFT",x,-y)
     t:SetWidth(w) t:SetHeight(h)
     t:SetJustifyH(align or "LEFT") t:SetJustifyV("MIDDLE")
@@ -23,21 +29,14 @@ local function button(f,x,y,w,h,text,fn)
     local b=CreateFrame("Button",nil,f)
     b:SetPoint("TOPLEFT",f,"TOPLEFT",x,-y)
     b:SetWidth(w) b:SetHeight(h)
-    b.bg=rect(b,"BACKGROUND",0,0,w,h,.115,.155,.21,1)
-    b.line=rect(b,"ARTWORK",0,h-2,w,2,.77,.57,.27,1)
-    b.line:Hide()
-    b.txt=label(b,"GameFontHighlight",1,0,w-2,h,"CENTER")
+    Metal.Face(b)
+    b.txt=label(b,13,1,0,w-2,h,"CENTER")
     b.txt:SetText(text)
-    b:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2","ADD")
+    b.label=b.txt
+    b:SetScript("OnEnter",function(self) self:SetBackdropBorderColor(unpack(Metal.HOVER)) end)
+    b:SetScript("OnLeave",function(self) self:SetBackdropBorderColor(unpack(Metal.LINE)) end)
     b:SetScript("OnClick",fn)
     return b
-end
-local function selectButton(b,v)
-    if v then
-        b.bg:SetTexture(.23,.20,.15,1) b.line:Show() color(b.txt,"gold")
-    else
-        b.bg:SetTexture(.115,.155,.21,1) b.line:Hide() color(b.txt,"dim")
-    end
 end
 -- A quest found by searching is described like in its series.
 local function state(v)
@@ -50,20 +49,20 @@ local function showDetails(b)
     if v.kind=="Dzial" or v.steps then
         GameTooltip:SetOwner(b,"ANCHOR_CURSOR")
         GameTooltip:ClearLines()
-        GameTooltip:AddLine(v.title,1,.82,.39,true)
+        GameTooltip:AddLine(v.title,1,.69,.18,true)
         if v.steps then
-            GameTooltip:AddLine("Poziom "..v.level.."   /   "..v.status.."   /   "..v.tag,.81,.88,.98,true)
+            GameTooltip:AddLine("Poziom "..v.level.."   /   "..v.status.."   /   "..v.tag,.80,.77,.78,true)
             for line in v.detail:gmatch("[^\n]+") do GameTooltip:AddLine(line,.93,.92,.87,true) end
         else GameTooltip:AddLine(v.sub,.93,.92,.87,true) end
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("Kliknij, aby rozwinac lub zwinac.",.6,.7,.79,true)
+        GameTooltip:AddLine("Kliknij, aby rozwinac lub zwinac.",.62,.59,.60,true)
         GameTooltip:Show()
         return
     end
     GameTooltip:SetOwner(b,"ANCHOR_CURSOR")
     GameTooltip:ClearLines()
-    GameTooltip:AddLine((v.title:gsub("^%s+","")),1,.82,.39,true)
-    GameTooltip:AddLine(v.kind.."  #"..v.id.."   /   poziom "..v.level.."   /   "..state(v),.81,.88,.98,true)
+    GameTooltip:AddLine((v.title:gsub("^%s+","")),1,.69,.18,true)
+    GameTooltip:AddLine(v.kind.."  #"..v.id.."   /   poziom "..v.level.."   /   "..state(v),.80,.77,.78,true)
     if v.kind=="Trener" or (v.kind=="Bron" and not v.subIsTrainer) then
         GameTooltip:AddLine(v.sub,.86,.89,.92,true)
     end
@@ -72,11 +71,11 @@ local function showDetails(b)
     end
     if v.giver and v.giver~="" then
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine(v.kind=="Quest" and "Poczatek zadania" or v.kind=="Bron" and "Mistrzowie broni" or "Gdzie zaczac",1,.82,.39)
-        for line in v.giver:gmatch("[^\n]+") do GameTooltip:AddLine(line,.72,.83,.94,true) end
+        GameTooltip:AddLine(v.kind=="Quest" and "Poczatek zadania" or v.kind=="Bron" and "Mistrzowie broni" or "Gdzie zaczac",1,.69,.18)
+        for line in v.giver:gmatch("[^\n]+") do GameTooltip:AddLine(line,.80,.77,.78,true) end
     end
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine("Kliknij, aby wypisac szczegoly na swoim czacie.",.6,.7,.79,true)
+    GameTooltip:AddLine("Kliknij, aby wypisac szczegoly na swoim czacie.",.62,.59,.60,true)
     GameTooltip:Show()
 end
 local function clickRow(b)
@@ -101,24 +100,27 @@ local function row(f,i)
     local b=CreateFrame("Button",nil,f)
     b:SetPoint("TOPLEFT",f,"TOPLEFT",16,-(157+(i-1)*42))
     b:SetWidth(W-32) b:SetHeight(41)
-    local k=i%2==1 and .088 or .07
-    rect(b,"BACKGROUND",0,0,W-32,41,k,k+.027,k+.066,1)
+    rect(b,"BACKGROUND",0,0,W-32,41,1,1,1,i%2==1 and .06 or .025)
+    b.glow=rect(b,"BORDER",0,0,W-32,41,1,1,1,1)
+    b.glow:SetTexture(MEDIA.."metal_face") b.glow:SetVertexColor(.55,.05,.04,.75)
+    b.glow:Hide()
     b.icon=badge(b,8,5,"Interface\\Icons\\INV_Misc_Book_09")
-    b.level=label(b,"GameFontNormal",42,0,42,41,"CENTER","gold")
-    b.name=label(b,"GameFontHighlight",90,3,452,17)
-    b.desc=label(b,"GameFontHighlightSmall",90,21,448,15,"LEFT","dim")
-    b.status=label(b,"GameFontNormal",552,3,151,17,"RIGHT")
-    b.tag=label(b,"GameFontHighlightSmall",544,21,159,15,"RIGHT","dim")
-    b:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2","ADD")
-    b:SetScript("OnEnter",showDetails)
-    b:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    b.level=label(b,15,42,0,42,41,"CENTER","gold")
+    b.name=label(b,14,90,3,422,18)
+    b.desc=label(b,12,90,21,422,15,"LEFT","dim")
+    b.status=label(b,14,546,3,160,18,"RIGHT")
+    b.tag=label(b,12,546,21,160,15,"RIGHT","dim")
+    b:SetScript("OnEnter",function() b.glow:Show() showDetails(b) end)
+    b:SetScript("OnLeave",function() b.glow:Hide() GameTooltip:Hide() end)
     b:SetScript("OnClick",clickRow)
     -- Only for things the game does not confirm on its own.
-    b.check=CreateFrame("CheckButton",nil,b,"UICheckButtonTemplate")
-    b.check:SetPoint("TOPLEFT",b,"TOPLEFT",516,-7)
-    b.check:SetWidth(27) b.check:SetHeight(27)
-    b.check:SetScript("OnEnter",function() showDetails(b) end)
-    b.check:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    b.check=CreateFrame("CheckButton",nil,b)
+    b.check:SetPoint("TOPLEFT",b,"TOPLEFT",518,-10)
+    b.check:SetWidth(20) b.check:SetHeight(20)
+    b.check:SetNormalTexture(MEDIA.."metal_off")
+    b.check:SetCheckedTexture(MEDIA.."metal_on")
+    b.check:SetScript("OnEnter",function() b.glow:Show() showDetails(b) end)
+    b.check:SetScript("OnLeave",function() b.glow:Hide() GameTooltip:Hide() end)
     b.check:SetScript("OnClick",function()
         if b.entry and b.entry.canMark then C.mark(b.entry.id) end
         C.rebuild()
@@ -196,10 +198,10 @@ function C.render()
     C.offset=math.max(0,math.min(C.offset,lastPage))
     for i,b in ipairs(f.tabs) do
         b.txt:SetText(tabs[i].."  "..(i==7 and (w.learned.."/"..w.total) or i==5 and o.optional or #o.pages[i]))
-        selectButton(b,C.page==i)
+        Metal.Lit(b,C.page==i)
     end
     f.flag.txt:SetText(C.only and "Tylko braki" or "Cala lista")
-    selectButton(f.flag,C.only)
+    Metal.Lit(f.flag,C.only)
     if C.page==1 or C.page==5 then f.flag:Hide() else f.flag:Show() end
     f.hint:SetText((phrase=="" and not f.editing) and "Szukaj nazwy, NPC lub ID" or "")
     f.empty:SetText("")
@@ -259,11 +261,11 @@ local function scroll(n)
     C.offset=C.offset+n C.render()
 end
 local function draw()
-    local f=CreateFrame("Frame","ClassQuestsPLWindow",UIParent)
+    local f=CreateFrame("Frame","BystanderQuestWindow",UIParent)
     C.window=f
     f:Hide()
     f:SetWidth(W) f:SetHeight(H)
-    f:SetScale(math.min(1,(UIParent:GetWidth()-14)/W,(UIParent:GetHeight()-14)/H))
+    f:SetScale(math.min(1,(UIParent:GetWidth()-30)/W,(UIParent:GetHeight()-30)/H))
     f:SetFrameStrata("DIALOG") f:SetPoint("CENTER",UIParent,"CENTER",0,0)
     f:SetMovable(true) f:SetClampedToScreen(true) f:EnableMouse(true)
     f:RegisterForDrag("LeftButton")
@@ -272,23 +274,25 @@ local function draw()
     f:EnableMouseWheel(true)
     f:SetScript("OnMouseWheel",function(_,d) scroll(-d*3) end)
     f:SetScript("OnHide",function(self) self.search:ClearFocus() end)
-    table.insert(UISpecialFrames,"ClassQuestsPLWindow")
-    rect(f,"BACKGROUND",0,0,W,H,.031,.047,.075,.99)
-    rect(f,"BORDER",0,0,W,61,.083,.112,.156,1)
-    rect(f,"BORDER",0,0,W,2,.80,.63,.36,1)
-    rect(f,"BORDER",0,H-2,W,2,.53,.42,.25,1)
+    table.insert(UISpecialFrames,"BystanderQuestWindow")
+    Metal.Window(f,.98)
+    Metal.Head(rect(f,"BORDER",0,0,W,58,1,1,1,1),f)
     local emblem=badge(f,17,14,"Interface\\Icons\\INV_Misc_Book_09")
     emblem:SetWidth(35) emblem:SetHeight(35)
     if CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[C.result.unit.class] then
         emblem:SetTexture("Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes")
         emblem:SetTexCoord(unpack(CLASS_ICON_TCOORDS[C.result.unit.class]))
     end
-    label(f,"GameFontNormalLarge",64,9,306,23,"LEFT","gold"):SetText("Ksiega klasowa")
-    f.person=label(f,"GameFontHighlightSmall",64,32,360,19,"LEFT","white")
-    f.info=label(f,"GameFontHighlightSmall",391,9,315,20,"RIGHT","blue")
-    f.summary=label(f,"GameFontHighlightSmall",430,32,276,19,"RIGHT","gold")
-    local close=CreateFrame("Button",nil,f,"UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT",f,"TOPRIGHT",-4,-4)
+    label(f,18,64,9,306,23,"LEFT","dim"):SetText("|cffff2a2aBystander|r|cffffb02eQuest|r   Ksiega klasowa")
+    f.person=label(f,13,64,31,360,19,"LEFT","white")
+    f.info=label(f,12,391,9,315,20,"RIGHT","dim")
+    f.summary=label(f,13,430,31,276,19,"RIGHT","gold")
+    local close=CreateFrame("Button",nil,f)
+    close:SetPoint("TOPRIGHT",f,"TOPRIGHT",-8,-10) close:SetWidth(18) close:SetHeight(18)
+    local cross=close:CreateTexture(nil,"ARTWORK")
+    cross:SetAllPoints() cross:SetTexture(MEDIA.."close") cross:SetVertexColor(.75,.73,.74)
+    close:SetScript("OnEnter",function() cross:SetVertexColor(1,.24,.16) end)
+    close:SetScript("OnLeave",function() cross:SetVertexColor(.75,.73,.74) end)
     close:SetScript("OnClick",function() f:Hide() end)
     f.tabs={}
     local left=16
@@ -297,26 +301,26 @@ local function draw()
         f.tabs[i]=button(f,left,69,tabWidths[i],30,tabs[i],function() C.select(x) end)
         left=left+tabWidths[i]+4
     end
-    rect(f,"BORDER",16,109,202,25,.13,.16,.21,1)
     f.search=CreateFrame("EditBox",nil,f)
     local e=f.search
-    e:SetPoint("TOPLEFT",f,"TOPLEFT",23,-109) e:SetWidth(186) e:SetHeight(25)
-    e:SetFontObject(GameFontHighlightSmall) e:SetAutoFocus(false) e:SetMaxLetters(58)
-    f.hint=label(f,"GameFontHighlightSmall",24,109,183,25,"LEFT","dim")
+    e:SetPoint("TOPLEFT",f,"TOPLEFT",16,-109) e:SetWidth(202) e:SetHeight(25)
+    Metal.Face(e,Metal.WELL) e:SetBackdropBorderColor(.27,.23,.24,1) e:SetTextInsets(7,7,0,0)
+    e:SetFont(FONT,13) e:SetAutoFocus(false) e:SetMaxLetters(58)
+    f.hint=label(e,13,8,0,186,25,"LEFT","dim")
     f.flag=button(f,228,109,111,25,"Cala lista",function()
         C.only=not C.only C.offset=0 C.render()
     end)
-    f.caption=label(f,"GameFontHighlightSmall",345,104,385,36,"RIGHT","dim")
-    label(f,"GameFontHighlightSmall",58,137,42,18,"CENTER","dim"):SetText("POZ.")
-    label(f,"GameFontHighlightSmall",106,137,312,18,"LEFT","dim"):SetText("NAZWA I ZRODLO")
-    label(f,"GameFontHighlightSmall",550,137,169,18,"RIGHT","dim"):SetText("STAN")
-    f.empty=label(f,"GameFontHighlight",30,249,W-60,112,"CENTER","white")
+    f.caption=label(f,12,345,104,385,36,"RIGHT","dim")
+    label(f,12,58,137,42,18,"CENTER","dim"):SetText("POZ.")
+    label(f,12,106,137,312,18,"LEFT","dim"):SetText("NAZWA I ZRODLO")
+    label(f,12,550,137,172,18,"RIGHT","dim"):SetText("STAN")
+    f.empty=label(f,15,30,249,W-60,112,"CENTER","white")
     f.rows={}
     for i=1,N do f.rows[i]=row(f,i) end
     button(f,16,503,109,29,"Odswiez",function() C.refresh(true) end)
-    label(f,"GameFontHighlightSmall",139,503,377,29,"LEFT","dim"):SetText("Najedz po szczegoly. Kliknij, aby wyswietlic je na czacie.")
+    label(f,12,139,503,377,29,"LEFT","dim"):SetText("Najedz po szczegoly. Kliknij, aby wyswietlic je na czacie.")
     f.prev=button(f,535,503,44,29,"<",function() scroll(-N) end)
-    f.counter=label(f,"GameFontHighlight",581,503,104,29,"CENTER","white")
+    f.counter=label(f,13,581,503,104,29,"CENTER","white")
     f.next=button(f,688,503,44,29,">",function() scroll(N) end)
     e:SetScript("OnTextChanged",function() C.offset=0 C.render() end)
     e:SetScript("OnEscapePressed",function(self) self:SetText("") self:ClearFocus() end)
@@ -334,7 +338,7 @@ function C.show(n)
 end
 function C.minimap()
     if not Minimap or C.pin then return end
-    local pin=CreateFrame("Button","ClassQuestsPLPin",Minimap)
+    local pin=CreateFrame("Button","BystanderQuestPin",Minimap)
     C.pin=pin
     pin:SetWidth(31) pin:SetHeight(31) pin:SetFrameStrata("MEDIUM")
     pin:SetFrameLevel(Minimap:GetFrameLevel()+7)
@@ -362,7 +366,7 @@ function C.minimap()
     pin:SetScript("OnDragStop",function(self) self:SetScript("OnUpdate",nil) end)
     pin:SetScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_LEFT")
-        GameTooltip:AddLine("Ksiega klasowa")
+        GameTooltip:AddLine("|cffff2a2aBystander|r|cffffb02eQuest|r")
         GameTooltip:AddLine("Kliknij, aby otworzyc. Przeciagnij, aby przesunac.",1,1,1)
         GameTooltip:Show()
     end)

@@ -1,6 +1,6 @@
 -- Things the spellbook does not show. Fist Weapons is a hidden proficiency,
 -- and a cooking recipe is only listed in the profession link.
-local C=ClassQuestsPL
+local C=BystanderQuest
 
 -- Ticks set by the player, saved for this character only.
 function C.marked(id)
@@ -33,7 +33,7 @@ local function weaponType(id)
     scan:SetHyperlink("item:"..id)
     local answer
     for i=2,(scan:NumLines() or 0) do
-        local text=_G["ClassQuestsPLScanTextRight"..i]
+        local text=_G["BystanderQuestScanTextRight"..i]
         if text and text:IsShown() and (text:GetText() or "")~="" then
             local r,g,b=text:GetTextColor()
             if r>.9 and g>.9 and b>.9 then answer=true
@@ -48,7 +48,7 @@ end
 function C.fistWeapons()
     if not GetItemInfo then return nil end
     if not scan then
-        scan=CreateFrame("GameTooltip","ClassQuestsPLScan",nil,"GameTooltipTemplate")
+        scan=CreateFrame("GameTooltip","BystanderQuestScan",nil,"GameTooltipTemplate")
     end
     if not scan or not scan.SetHyperlink then return nil end
     for _,id in ipairs(fists) do

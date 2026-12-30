@@ -1,6 +1,6 @@
 -- WotLK 3.3.5a. SkillLineAbility / SkillRaceClassInfo and AzerothCore
 -- trainer_spell / creature_default_trainer. Sources in Instrukcja.txt.
-local C=ClassQuestsPL
+local C=BystanderQuest
 local key=C.spellKey
 local classes={WARRIOR=1,PALADIN=2,HUNTER=4,ROGUE=8,PRIEST=16,DEATHKNIGHT=32,
                SHAMAN=64,MAGE=128,WARLOCK=256,DRUID=1024}

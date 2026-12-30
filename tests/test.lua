@@ -1,7 +1,9 @@
 local files={}
-for line in io.lines("ClassQuestsPL/ClassQuestsPL.toc") do
+local shared={}
+function dofile(p) return assert(loadfile(p))("BystanderQuest",shared) end
+for line in io.lines("BystanderQuest/BystanderQuest.toc") do
  line=line:gsub("\r$","")
- if line:match("%.lua$") then files[#files+1]="ClassQuestsPL/"..line end
+ if line:match("%.lua$") then files[#files+1]="BystanderQuest/"..line end
 end
 local class,race,level="WARRIOR","Human",80
 local a={Human=true,Dwarf=true,NightElf=true,Gnome=true,Draenei=true}
@@ -51,7 +53,7 @@ local function new()
  function o:SetChecked(v) self.checked=v and true or false end
  function o:GetEffectiveScale() return 1 end
  function o:GetCenter() return 500,400 end
- for k in ("SetTexture SetPoint SetWidth SetHeight SetFontObject SetJustifyV SetJustifyH SetTextColor SetTexCoord SetHighlightTexture SetFrameStrata SetFrameLevel RegisterForDrag SetAutoFocus SetMaxLetters SetScale SetMovable SetClampedToScreen EnableMouse EnableMouseWheel SetOwner ClearLines AddLine ClearAllPoints ClearFocus HasFocus Disable Enable IsOwned StartMoving StopMovingOrSizing"):gmatch("%S+") do o[k]=noop end
+ for k in ("SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetShadowColor SetShadowOffset SetVertexColor SetTextInsets SetNormalTexture SetCheckedTexture SetAllPoints SetTexture SetPoint SetWidth SetHeight SetFontObject SetJustifyV SetJustifyH SetTextColor SetTexCoord SetHighlightTexture SetFrameStrata SetFrameLevel RegisterForDrag SetAutoFocus SetMaxLetters SetScale SetMovable SetClampedToScreen EnableMouse EnableMouseWheel SetOwner ClearLines AddLine ClearAllPoints ClearFocus HasFocus Disable Enable IsOwned StartMoving StopMovingOrSizing"):gmatch("%S+") do o[k]=noop end
  return o
 end
 UIParent,Minimap,GameTooltip,DEFAULT_CHAT_FRAME=new(),new(),new(),new()
@@ -60,13 +62,13 @@ local driver
 function CreateFrame(kind,n,p,template) local f=new() if not driver then driver=f end return f end
 function GetCursorPosition() return 452,433 end
 for _,file in ipairs(files) do dofile(file) end
-local C=ClassQuestsPL
+local C=BystanderQuest
 local function event(e,...) assert(driver.events[e]) driver:fire("OnEvent",e,...) end
 local function advance(dt)
  clock=clock+dt
  for i=1,10 do driver:fire("OnUpdate",dt) end
 end
-local function cmd(key) SlashCmdList.CLASSQUESTSPL(key) end
+local function cmd(key) SlashCmdList.BYSTANDERQUEST(key) end
 local function result(c,r,l,q,k,b)
  class,race,level,known,log=c,r,l,k or {},b or {}
  return C.audit(q)
@@ -102,6 +104,21 @@ advance(64) assert(calls==3)
 history[1719]=true
 function GetQuestsCompleted() return history end
 event("QUEST_QUERY_COMPLETE") no(C.result,1,1719)
+-- Data of the addon's old name: one login with both enabled brings it over.
+do
+ local asked
+ local wasDriver,wasAddon,wasChar,wasPin=driver,BystanderQuest,ClassQuestsPLChar,SlashCmdList.BYSTANDERQUEST
+ ClassQuestsPLChar={angle=1,quiet=true,marks={[15590]=true}}
+ function IsAddOnLoaded(n) asked=n return 1 end
+ for _,f in ipairs(files) do driver=nil dofile(f) end
+ local n=#lines
+ SlashCmdList.BYSTANDERQUEST("cisza") SlashCmdList.BYSTANDERQUEST("cisza")
+ driver:fire("OnEvent","PLAYER_LOGIN")
+ assert(asked=="ClassQuestsPL" and ClassQuestsPLChar.marks[15590] and ClassQuestsPLChar.angle==1)
+ local told for i=n+1,#lines do told=told or lines[i]:find("ClassQuestsPL",1,true) end assert(told)
+ IsAddOnLoaded=nil
+ driver,BystanderQuest,ClassQuestsPLChar,SlashCmdList.BYSTANDERQUEST=wasDriver,wasAddon,wasChar,wasPin
+end
 -- The client keeps the previous texture when a file does not exist.
 -- Files used by the rows, checked against the icon tables of 3.3.5a.
 do
@@ -211,8 +228,9 @@ local races={
  DRUID="NightElf Tauren",
  DEATHKNIGHT="Human Dwarf Gnome NightElf Draenei Orc Troll Tauren Scourge BloodElf",
 }
-local tests,pairsTested=0,0
 local count={WARRIOR=5,PALADIN=3,SHAMAN=3,PRIEST=0,ROGUE=0,WARLOCK=6,MAGE=3,DRUID=7,DEATHKNIGHT=3,HUNTER=5}
+do
+local tests,pairsTested=0,0
 for c,rs in pairs(races) do
  local db=C.data[c]
  local all={}
@@ -249,8 +267,9 @@ for c,rs in pairs(races) do
    end
   end
  end
-end
+ end
 print("OK: "..pairsTested.." class/race combinations, "..tests.." level profiles x 3 states, 7 UI tabs per max-level profile")
+end
 
 -- Targeted cases: race transfers, alternative branches, multi-step prerequisites.
 do
@@ -406,7 +425,7 @@ do
  function QueryQuestsCompleted() count=count+1 end
  function GetQuestsCompleted(t) for i in pairs(history) do t[i]=true end end
  for _,file in ipairs(files) do dofile(file) end
- local C=ClassQuestsPL
+ local C=BystanderQuest
  event("PLAYER_LOGIN") advance(2)
  assert(count==1)
  cmd("braki")
@@ -485,7 +504,7 @@ do
  function GetQuestsCompleted() return reply end
  ClassQuestsPLChar={angle="broken"}
  for _,file in ipairs(files) do dofile(file) end
- local C=ClassQuestsPL
+ local C=BystanderQuest
  event("PLAYER_LOGIN") advance(1.5)
  assert(ClassQuestsPLChar.angle==3.82)
  event("QUEST_QUERY_COMPLETE")
@@ -747,7 +766,7 @@ do
  end
  ClassQuestsPLChar={quiet=true}
  for _,f in ipairs(files) do dofile(f) end
- local C=ClassQuestsPL
+ local C=BystanderQuest
  local function setClosed(value) closed=value event("QUEST_LOG_UPDATE") end
  local function answerServer() event("QUEST_QUERY_COMPLETE") end
  local function checkSummary(n)
@@ -852,7 +871,7 @@ do
  end
  ClassQuestsPLChar={quiet=true}
  for _,f in ipairs(files) do dofile(f) end
- local C=ClassQuestsPL
+ local C=BystanderQuest
  local function post(e,arg)
   assert(driver.events[e],"not registered: "..e)
   driver:fire("OnEvent",e,arg)
@@ -930,7 +949,7 @@ do
  local function fresh()
   driver=nil requests=0 ClassQuestsPLChar={quiet=true}
   for _,f in ipairs(files) do dofile(f) end
-  C=ClassQuestsPL
+  C=BystanderQuest
   event("PLAYER_LOGIN") advance(1.5)
   event("QUEST_QUERY_COMPLETE") cmd("braki")
  end
@@ -965,7 +984,7 @@ do
  end
  class,race,level="WARRIOR","Human",80
  known,history,log={all=true,[-20252]=true},{},{{1712,0},{1714,1}}
- for _,v in ipairs(ClassQuestsPL.data.WARRIOR.quests) do
+ for _,v in ipairs(BystanderQuest.data.WARRIOR.quests) do
   if v[5]=="main" and v[1]~=1712 and v[1]~=1713 and v[1]~=1792 then history[v[1]]=true end
  end
  fresh()
@@ -1008,7 +1027,7 @@ do
  for c,rs in pairs(races) do
   for r in rs:gmatch("%S+") do
    class,race=c,r
-   local db=ClassQuestsPL.data[c]
+   local db=BystanderQuest.data[c]
    for j=1,10 do
     level=(c=="DEATHKNIGHT") and 55+math.floor(25*(j-1)/9) or 8*j
     known,history,log={},{[424242]=true},{}
@@ -1709,6 +1728,7 @@ do
 end
 do
  local orig=GetSpellInfo
+ C.window:Show()
  for _,r in ipairs({"Tauren","NightElf"}) do
   for _,id in ipairs({9634,40120}) do
    local expected=id==9634 and "Dire Bear Form" or "Swift Flight Form"
@@ -2352,7 +2372,7 @@ end
 -- Session tests for loss of one known quest while other entries remain
 -- collapsed. Keep incomplete history replies separate from abandonment.
 do
- local C=ClassQuestsPL
+ local C=BystanderQuest
  local closed,jobs,reply,requests
  function GetNumQuestLogEntries() return closed and 1 or #jobs+1,#jobs end
  function GetQuestLogTitle(i)
@@ -2366,7 +2386,7 @@ do
   class,race,level,known,log=c,r,80,{all=true},{}
   jobs,reply,requests,closed=ids,completed or {[424242]=true},0,false
   for _,file in ipairs(files) do dofile(file) end
-  C=ClassQuestsPL
+  C=BystanderQuest
   event("PLAYER_LOGIN") advance(1.6) event("QUEST_QUERY_COMPLETE")
   assert(requests==1 and C.result.haveHistory)
  end
@@ -2477,7 +2497,7 @@ end
 -- Multiple collapsed sections, ordinary non-class quests and intervening
 -- visibility changes. Observe actual quest IDs through the mock API only.
 do
- local C=ClassQuestsPL
+ local C=BystanderQuest
  local entries,folded,rows,requests,reply
  function GetNumQuestLogEntries()
   rows={}
@@ -2506,7 +2526,7 @@ do
   entries,folded,requests,reply=jobs,{},0,{[424242]=true}
   driver=nil ClassQuestsPLChar={quiet=true}
   for _,file in ipairs(files) do dofile(file) end
-  C=ClassQuestsPL
+  C=BystanderQuest
   event("PLAYER_LOGIN") advance(1.6) respond()
   assert(requests==1 and not C.result.pending and C.result.current==2)
   folded={true,true,true} update()
@@ -2581,7 +2601,7 @@ end
 -- The server's completed list, the log data and QUEST_LOG_UPDATE do
 -- not necessarily arrive in the same frame. Exercise every meaningful order.
 do
- local C=ClassQuestsPL
+ local C=BystanderQuest
  local jobs,fold,reply,requests
  function GetNumQuestLogEntries() return fold and 1 or #jobs+1,#jobs end
  function GetQuestLogTitle(i)
@@ -2597,7 +2617,7 @@ do
   jobs,reply,requests,fold=ids,{[424242]=true},0,false
   driver=nil ClassQuestsPLChar={quiet=true}
   for _,file in ipairs(files) do dofile(file) end
-  C=ClassQuestsPL
+  C=BystanderQuest
   event("PLAYER_LOGIN") advance(1.6) send()
   fold=true update()
   assert(requests==1 and not C.result.pending)
@@ -2684,7 +2704,7 @@ end
 -- Metadata can arrive before the first spell link or before one whole
 -- tab. Positive spell IDs, including ranks and mounts, remain usable.
 do
- local C=ClassQuestsPL
+ local C=BystanderQuest
  local mode,first,spell,historyNow
  local function tabCount() return 3 end
  local function tabs(tab)
@@ -2750,7 +2770,7 @@ do
    -- Recovery with a hidden window, then with the UI open.
    driver=nil ClassQuestsPLChar={quiet=true} mode="none" historyNow={}
    for _,file in ipairs(files) do dofile(file) end
-   C=ClassQuestsPL
+   C=BystanderQuest
    event("PLAYER_LOGIN") advance(1.6) event("QUEST_QUERY_COMPLETE")
    assert(not C.result.haveSpells)
    mode="valid" event("SPELLS_CHANGED") advance(1)
@@ -2803,7 +2823,7 @@ end
 -- Cross-tab lookup, including live spell changes and the Draenei warrior's
 -- two visible sources of the same three abilities.
 do
- local C=ClassQuestsPL
+ local C=BystanderQuest
  local hints={}
  local owner
  function GameTooltip:SetOwner(b) owner=b end
@@ -2822,7 +2842,7 @@ do
  driver=nil ClassQuestsPLChar={quiet=true}
  class,race,level,known,log="WARRIOR","Human",80,{},{}
  for _,f in ipairs(files) do dofile(f) end
- C=ClassQuestsPL
+ C=BystanderQuest
  event("PLAYER_LOGIN") advance(1.6) event("QUEST_QUERY_COMPLETE") requested=false cmd("zadania")
  local function search(tab,s)
   if C.page~=tab then C.select(tab) end
@@ -2989,7 +3009,7 @@ do
  driver=nil ClassQuestsPLChar={quiet=true}
  class,race,level,known,log="WARRIOR","Human",80,{},{}
  for _,f in ipairs(files) do dofile(f) end
- local C=ClassQuestsPL
+ local C=BystanderQuest
  local function audit() return C.audit({},{},{}) end
  local function plate(status,src)
   local o=audit()
@@ -3115,7 +3135,7 @@ do
  local red,white={1,.125,.125},{1,1,1}
  function CreateFrame(kind,name,parent,template)
   local f=create(kind,name,parent,template)
-  if name=="ClassQuestsPLScan" then
+  if name=="BystanderQuestScan" then
    assert(kind=="GameTooltip" and template=="GameTooltipTemplate")
    local right={}
    for i=1,4 do
@@ -3139,7 +3159,7 @@ do
  local count,checks=0,0
  driver=nil ClassQuestsPLChar={quiet=true}
  for _,f in ipairs(files) do dofile(f) end
- local C=ClassQuestsPL
+ local C=BystanderQuest
  local function audit() return C.audit({},{},{}) end
  for c,rs in pairs(races) do
   for r in rs:gmatch("%S+") do
@@ -3335,8 +3355,8 @@ do
  o=result("SHAMAN","Orc",60,{},{})
  assert(o.questRows[7669].giver:find("Sagorne",1,true) and o.questRows[7669].status=="Powtarzalne")
  no(o,1,7669) has(o,5,7669)
- local toc=io.open("ClassQuestsPL/ClassQuestsPL.toc"):read("*a"):match("## Version: (%S+)")
- assert(io.open("ClassQuestsPL/Instrukcja.txt"):read("*l"):find(toc,1,true))
+ local toc=io.open("BystanderQuest/BystanderQuest.toc"):read("*a"):match("## Version: (%S+)")
+ assert(io.open("BystanderQuest/Instrukcja.txt"):read("*l"):find(toc,1,true))
  print("OK: riding tiers, skipped tome steps, vendor mounts, shaman repeatable giver")
 end
 

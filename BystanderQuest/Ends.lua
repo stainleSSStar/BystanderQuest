@@ -1,6 +1,6 @@
 -- Turn-in NPC of every quest in Data.lua (AzerothCore creature_questender and
 -- gameobject_questender). Introductions keep theirs in introEnd. No entry: archived quest.
-ClassQuestsPL.questEnd={}
+BystanderQuest.questEnd={}
 for _,v in ipairs({
  {"Marshal McBride  /  Elwynn Forest 49, 42",7,783},
  {"Dendrite Starblaze  /  Moonglade 56, 31",26,27,30,272,5921,5922,5929,5930,6121,6124,6126,6129},
@@ -313,5 +313,5 @@ for _,v in ipairs({
  {"Muradin Bronzebeard  /  Icecrown Citadel",24917},
  {"Uther the Lightbringer  /  Icecrown Citadel",24919},
 }) do
-    for i=2,#v do ClassQuestsPL.questEnd[v[i]]=v[1] end
+    for i=2,#v do BystanderQuest.questEnd[v[i]]=v[1] end
 end

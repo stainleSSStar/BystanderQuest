@@ -1,23 +1,29 @@
-# ClassQuestsPL
+# BystanderQuest
 
 Polski dodatek do **World of Warcraft Wrath of the Lich King 3.3.5a** (build 12340). Rozpoznaje klase, rase, frakcje i poziom postaci. Pokazuje zadania klasowe, powiazane umiejetnosci i rangi dostepne u trenerow. Obsluguje wszystkie 10 klas.
 
-**[Pobierz dodatek z najnowszego wydania](https://github.com/stainleSSStar/ClassQuestsPL/releases/latest)** / [Pelna instrukcja](ClassQuestsPL/Instrukcja.txt) / [Kod Lua](ClassQuestsPL)
+![Podglad okna](docs/podglad.png)
+
+**[Pobierz dodatek z najnowszego wydania](https://github.com/stainleSSStar/BystanderQuest/releases/latest)** / [Pelna instrukcja](BystanderQuest/Instrukcja.txt) / [Kod Lua](BystanderQuest)
 
 ## Instalacja
 
 1. Zamknij gre. W sekcji **Assets** wybierz paczke z numerem wersji i koncowka `-3.3.5a.zip`.
-2. Wypakuj folder `ClassQuestsPL` do `Interface/AddOns` w katalogu gry. Przy aktualizacji zastap stary folder.
-3. Sprawdz, czy plik `Interface/AddOns/ClassQuestsPL/ClassQuestsPL.toc` jest w tym miejscu. Dodatkowy poziom katalogu uniemozliwi grze wczytanie dodatku.
+2. Wypakuj folder `BystanderQuest` do `Interface/AddOns` w katalogu gry. Przy aktualizacji zastap stary folder.
+3. Sprawdz, czy plik `Interface/AddOns/BystanderQuest/BystanderQuest.toc` jest w tym miejscu. Dodatkowy poziom katalogu uniemozliwi grze wczytanie dodatku.
 4. Wlacz dodatek na ekranie wyboru postaci. Po zalogowaniu wpisz `/klasa` lub kliknij ksiazke przy minimapie.
 
-Jesli pobierasz cale repozytorium przez **Code -> Download ZIP**, skopiuj do gry tylko wewnetrzny folder [ClassQuestsPL](ClassQuestsPL) zawierajacy plik `.toc`.
+Jesli pobierasz cale repozytorium przez **Code -> Download ZIP**, skopiuj do gry tylko wewnetrzny folder [BystanderQuest](BystanderQuest) zawierajacy plik `.toc`.
+
+## Przejscie z ClassQuestsPL
+
+Dodatek nazywal sie wczesniej **ClassQuestsPL**. Aby zachowac reczne zaznaczenia, polozenie ikony i ustawienie raportu, wgraj BystanderQuest obok starego folderu, zaloguj kazda postac raz z oboma dodatkami wlaczonymi i wyloguj ja normalnie. Potem usun folder `ClassQuestsPL`. Jesli nie zalezy ci na tych ustawieniach, usun go od razu. Historia zadan i umiejetnosci pochodzi z gry, wiec niczego z niej nie stracisz.
 
 ## Pierwsze sprawdzenie
 
 | Komenda | Co zobaczysz |
 | --- | --- |
-| `/klasa` lub `/cqpl` | Okno dodatku |
+| `/klasa`, `/cqpl` lub `/bquest` | Okno dodatku |
 | `/klasa braki` | Zalegle zadania i umiejetnosci dla poziomu postaci |
 | `/klasa zadania` | Wybrana sciezke zadan, w tym oddane i przyszle etapy |
 | `/klasa skille` | Umiejetnosci powiazane z zadaniami |
@@ -81,6 +87,12 @@ Od wersji 1.2.26 wszystkie pliki dodatku uzywaja ASCII, aby komunikaty byly czyt
 
 Wpisz `/klasa trener` i wybierz "Cala lista". Na wojowniku lub paladynie wyszukaj **Plate Armor** (#750), a na lowcy lub szamanie **Mail Armor** (#8737). Dodatek sprawdza rowniez nazwy pasywnych umiejetnosci w ksiedze postaci. Dla tych dwoch typow pancerza dodatkowe potwierdzenie moze pochodzic z listy wyuczonych umiejetnosci lub z zalozonego pancerza. Najedz na wpis, aby sprawdzic szczegoly.
 
+## Zmiany w 1.6.0
+
+- Nowa nazwa: BystanderQuest (wczesniej ClassQuestsPL). Komendy `/klasa` i `/cqpl` dzialaja jak dotad, doszla `/bquest`.
+- Nowy wyglad okna: ciemna stal z czerwona krawedzia, taki sam jak w pozostalych dodatkach Bystander. Dane i dzialanie bez zmian.
+- Nazwa na liscie AddOns jest czerwono-zlota.
+
 ## Zmiany w 1.5.0
 
 - Fist Weapons: wykrywanie z opisu broni, bo gra nie pokazuje tej bieglosci na liscie umiejetnosci.
@@ -119,29 +131,32 @@ Wpisz `/klasa trener` i wybierz "Cala lista". Na wojowniku lub paladynie wyszuka
 
 ## Kod i testy
 
-Pliki w [ClassQuestsPL](ClassQuestsPL) sa gotowe do uruchomienia w grze bez kompilacji i dodatkowych bibliotek.
+Pliki w [BystanderQuest](BystanderQuest) sa gotowe do uruchomienia w grze bez kompilacji i dodatkowych bibliotek.
 
 | Plik | Rola |
 | --- | --- |
-| [ClassQuestsPL.toc](ClassQuestsPL/ClassQuestsPL.toc) | Wersja interfejsu, ustawienia postaci i kolejnosc ladowania |
-| [Data.lua](ClassQuestsPL/Data.lua) | Baza zadan, NPC, zaklec i rang |
-| [Ends.lua](ClassQuestsPL/Ends.lua) | NPC, u ktorych oddaje sie zadania |
-| [Riding.lua](ClassQuestsPL/Riding.lua) | Stopnie Riding, trenerzy i zadania dla ras |
-| [Evidence.lua](ClassQuestsPL/Evidence.lua) | Wykrywanie Fist Weapons, Thistle Tea i Dual Spec, reczne zaznaczenia |
-| [Audit.lua](ClassQuestsPL/Audit.lua) | Dobor sciezki postaci, wykrywanie brakow i liczniki |
-| [Chains.lua](ClassQuestsPL/Chains.lua) | Serie zadan, kolejnosc krokow i podzial wedlug ras |
-| [Weapons.lua](ClassQuestsPL/Weapons.lua) | Bieglosci, mistrzowie broni i dostepnosc dla klas |
-| [Window.lua](ClassQuestsPL/Window.lua) | Okno, wyszukiwanie i podpowiedzi |
-| [Events.lua](ClassQuestsPL/Events.lua) | Zdarzenia gry, historia zadan i komendy |
+| [BystanderQuest.toc](BystanderQuest/BystanderQuest.toc) | Wersja interfejsu, ustawienia postaci i kolejnosc ladowania |
+| [Data.lua](BystanderQuest/Data.lua) | Baza zadan, NPC, zaklec i rang |
+| [Ends.lua](BystanderQuest/Ends.lua) | NPC, u ktorych oddaje sie zadania |
+| [Riding.lua](BystanderQuest/Riding.lua) | Stopnie Riding, trenerzy i zadania dla ras |
+| [Evidence.lua](BystanderQuest/Evidence.lua) | Wykrywanie Fist Weapons, Thistle Tea i Dual Spec, reczne zaznaczenia |
+| [Audit.lua](BystanderQuest/Audit.lua) | Dobor sciezki postaci, wykrywanie brakow i liczniki |
+| [Chains.lua](BystanderQuest/Chains.lua) | Serie zadan, kolejnosc krokow i podzial wedlug ras |
+| [Weapons.lua](BystanderQuest/Weapons.lua) | Bieglosci, mistrzowie broni i dostepnosc dla klas |
+| [Metal.lua](BystanderQuest/Metal.lua) | Wspolny wyglad okien dodatkow Bystander |
+| [Window.lua](BystanderQuest/Window.lua) | Okno, wyszukiwanie i podpowiedzi |
+| [Events.lua](BystanderQuest/Events.lua) | Zdarzenia gry, historia zadan i komendy |
 
 Uruchom [testy](tests/test.lua) w glownym katalogu repozytorium, uzywajac interpretera Lua 5.1.
 
 ```sh
-lua5.1 tests/test.lua
+lua5.1 tests/test.lua     # po kolei, ponad minute
+python tests/run.py       # to samo w kilku procesach naraz (pip install lupa)
+python tools/preview.py   # rysuje docs/podglad.png
 ```
 
-Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.3.2 przeszla testy w Lua 5.1. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
+Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Serwery prywatne moga zmieniac nagrody, wymagania i sposob udostepniania historii. Wersja 1.6.0 przeszla testy w Lua 5.1. Dzialanie w kliencie 3.3.5a wymaga potwierdzenia w grze.
 
 ## Licencja i zrodla
 
-[GNU GPL v2](LICENSE.txt). Zrodla danych, informacje o autorach AzerothCore i opis wyjatkow znajduja sie w [instrukcji](ClassQuestsPL/Instrukcja.txt). World of Warcraft jest znakiem towarowym Blizzard Entertainment.
+[GNU GPL v2](LICENSE.txt). Zrodla danych, informacje o autorach AzerothCore i opis wyjatkow znajduja sie w [instrukcji](BystanderQuest/Instrukcja.txt). World of Warcraft jest znakiem towarowym Blizzard Entertainment.

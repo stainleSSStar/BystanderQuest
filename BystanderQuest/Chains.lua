@@ -1,6 +1,6 @@
 -- Quest series for the "Zadania" and "Pozostale" tabs: ordered steps, where a
 -- series starts and ends, and whether it is meant for this character at all.
-local C=ClassQuestsPL
+local C=BystanderQuest
 local raceNames={
     {"Human",1},{"Dwarf",4},{"Night Elf",8},{"Gnome",64},{"Draenei",1024},
     {"Orc",2},{"Undead",16},{"Tauren",32},{"Troll",128},{"Blood Elf",512},

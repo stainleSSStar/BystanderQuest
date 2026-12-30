@@ -1,7 +1,7 @@
 -- Riding belongs to every class: skill ranks from riding trainers and the quests
 -- that lead to them. AzerothCore trainer_spell, creature_questender and
 -- mail_level_reward. Prices are base prices, without the reputation discount.
-local C=ClassQuestsPL
+local C=BystanderQuest
 -- Race bit, quest, title, trainer (Apprentice and Journeyman), place, pamphlet.
 local races={
     {1,14079,"Learn to Ride in Elwynn Forest","Randal Hunter","Elwynn Forest 84, 65",46875},
