@@ -671,3 +671,7 @@ https://www.addonstudio.org/wiki/WoW%3AEvents/Player
 Kod dodatku i opracowanie danych sa dostepne w postaci zrodlowej.
 AzerothCore i wspoltworcy / GNU GPL v2 / tekst licencji w pliku LICENSE.txt.
 World of Warcraft jest znakiem towarowym Blizzard Entertainment.
+
+MOTYWY OKIEN
+Na dole okna przycisk "Motyw" przechodzi miedzy klasyczna oprawa a piecioma neonowymi:
+Cyjan, Roz, Limonka, Fiolet, Bursztyn. Wybor zapisuje sie w ustawieniach postaci.

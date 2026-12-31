@@ -1,3 +1,4 @@
+local ADDON,ns=...
 local C=BystanderQuest
 local frame=CreateFrame("Frame")
 local history,lastRequest,received,waiting,problem
@@ -301,6 +302,7 @@ end
 local function begin()
     if started then return end
     if type(ClassQuestsPLChar)~="table" then ClassQuestsPLChar={} end
+    ns.Metal.UseTheme(ClassQuestsPLChar)
     local angle=tonumber(ClassQuestsPLChar.angle)
     if not angle or angle~=angle or math.abs(angle)>2*math.pi then angle=3.82 end
     ClassQuestsPLChar.angle=angle

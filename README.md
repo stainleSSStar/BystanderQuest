@@ -160,3 +160,10 @@ Testy symuluja API gry. Dane opieraja sie na [AzerothCore](https://github.com/az
 ## Licencja i zrodla
 
 [GNU GPL v2](LICENSE.txt). Zrodla danych, informacje o autorach AzerothCore i opis wyjatkow znajduja sie w [instrukcji](BystanderQuest/Instrukcja.txt). World of Warcraft jest znakiem towarowym Blizzard Entertainment.
+
+## Motywy okien
+
+W opcjach dodatku jest teraz pozycja **Motyw**. Klikniecie przechodzi miedzy klasyczna
+stalowo-czerwona oprawa a piecioma neonowymi motywami: Cyjan, Roz, Limonka, Fiolet i Bursztyn.
+Motyw zmienia tlo okien, ramki, belke tytulowa, przyciski, pola wyboru i kolor podpowiedzi;
+wybor zapisuje sie w ustawieniach dodatku.

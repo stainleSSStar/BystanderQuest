@@ -318,7 +318,12 @@ local function draw()
     f.rows={}
     for i=1,N do f.rows[i]=row(f,i) end
     button(f,16,503,109,29,"Odswiez",function() C.refresh(true) end)
-    label(f,12,139,503,377,29,"LEFT","dim"):SetText("Najedz po szczegoly. Kliknij, aby wyswietlic je na czacie.")
+    local theme
+    theme=button(f,131,503,144,29,"Motyw: "..Metal.ThemeName(),function()
+        Metal.NextTheme(ClassQuestsPLChar)
+        theme.txt:SetText("Motyw: "..Metal.ThemeName())
+    end)
+    label(f,12,285,503,242,29,"LEFT","dim"):SetText("Najedz po szczegoly, kliknij na czacie.")
     f.prev=button(f,535,503,44,29,"<",function() scroll(-N) end)
     f.counter=label(f,13,581,503,104,29,"CENTER","white")
     f.next=button(f,688,503,44,29,">",function() scroll(N) end)
