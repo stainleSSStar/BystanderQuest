@@ -1,4 +1,4 @@
-KSIEGA KLASOWA   /   BystanderQuest 1.6.0
+KSIEGA KLASOWA   /   BystanderQuest 1.8.0
 World of Warcraft / Wrath of the Lich King 3.3.5a / build 12340
 
 INSTALACJA
@@ -673,5 +673,5 @@ AzerothCore i wspoltworcy / GNU GPL v2 / tekst licencji w pliku LICENSE.txt.
 World of Warcraft jest znakiem towarowym Blizzard Entertainment.
 
 MOTYWY OKIEN
-Na dole okna przycisk "Motyw" przechodzi miedzy klasyczna oprawa a piecioma neonowymi:
-Cyjan, Roz, Limonka, Fiolet, Bursztyn. Wybor zapisuje sie w ustawieniach postaci.
+W opcjach dodatku pozycja "Motyw" przechodzi miedzy 46 motywami: klasyczna stal z czerwienia,
+25 neonowych i 20 cyberowych. Wybor zapisuje sie w ustawieniach.
