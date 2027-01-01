@@ -1,7 +1,13 @@
-KSIEGA KLASOWA   /   BystanderQuest 1.8.0
+KSIEGA KLASOWA   /   BystanderQuest 1.8.1
 World of Warcraft / Wrath of the Lich King 3.3.5a / build 12340
 
 INSTALACJA
+Nowe motywy okien: Pryzmat: Aurora, Pryzmat: Orbity, Pryzmat: Fala.
+Wybierzesz je przyciskiem Motyw na dole okna. Sa pierwsze po klasycznym.
+Te same nazwy wystepuja we wszystkich osmiu dodatkach Bystander, lacznie
+z ich panelami konfiguracji. Wybor jest zapamietywany dla kazdego dodatku.
+Po aktualizacji uruchom klienta gry od nowa, aby wczytal nowe tekstury.
+
 
 1. Zamknij gre. Wypakuj folder BystanderQuest do Interface/AddOns w katalogu WoW.
 2. Sprawdz, czy istnieje plik
